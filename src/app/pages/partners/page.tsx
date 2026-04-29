@@ -1,10 +1,10 @@
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
 import Masthead from "@/app/components/masthead/masthead";
 import Slideshow from "@/app/components/slideshow";
 import Section from "@/app/components/section/section";
 import { fetchCosmicObject } from "@/app/lib/cosmic";
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtml from "sanitize-html";
 
 interface CosmicImage {
   id: string;
@@ -143,7 +143,7 @@ export default async function UpartnersPage() {
             content={
               <div
                 dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(firstSection.metadata.body_text || ""),
+                  __html: sanitizeHtml(firstSection.metadata.body_text || ""),
                 }}
               />
             }
@@ -176,7 +176,7 @@ export default async function UpartnersPage() {
               content={
                 <div
                   dangerouslySetInnerHTML={{
-                    __html: DOMPurify.sanitize(section.metadata.body_text || ""),
+                    __html: sanitizeHtml(section.metadata.body_text || ""),
                   }}
                 />
               }

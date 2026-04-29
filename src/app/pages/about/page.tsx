@@ -1,4 +1,4 @@
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
 import { fetchCosmicObject, fetchCosmicObjects } from "@/app/lib/cosmic";
 import AboutPage from "./AboutPage";

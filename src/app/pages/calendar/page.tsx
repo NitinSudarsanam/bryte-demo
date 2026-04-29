@@ -1,6 +1,6 @@
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtml from "sanitize-html";
 import { fetchCosmicObject } from "@/app/lib/cosmic";
 import CalendarEmbed from "./calendar";
 import "./calendar.css";
@@ -34,7 +34,7 @@ export default async function CalendarPage() {
   const content = (
     <div
       dangerouslySetInnerHTML={{
-        __html: DOMPurify.sanitize(bodyHtml),
+        __html: sanitizeHtml(bodyHtml),
       }}
     />
   );
