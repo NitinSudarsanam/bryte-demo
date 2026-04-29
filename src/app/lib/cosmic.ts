@@ -1,4 +1,5 @@
 import { createBucketClient } from '@cosmicjs/sdk'
+import { unstable_cache } from 'next/cache'
 
 interface FetchCosmicObjectParams {
   bucketSlug?: string
@@ -9,7 +10,7 @@ interface FetchCosmicObjectParams {
   depth?: number
 }
 
-export async function fetchCosmicObject({
+async function _fetchCosmicObject({
   bucketSlug,
   readKey,
   type,
@@ -23,18 +24,21 @@ export async function fetchCosmicObject({
   })
 
   const data = await cosmic.objects
-    .findOne({
-      type,
-      slug,
-    })
+    .findOne({ type, slug })
     .props(props)
     .depth(depth)
-    // Note: .limit() is not available for findOne() queries
 
   return data.object
 }
 
-// New function to fetch multiple objects (like team members)
+export function fetchCosmicObject(params: FetchCosmicObjectParams) {
+  return unstable_cache(
+    () => _fetchCosmicObject(params),
+    [JSON.stringify(params)],
+    { tags: ['cosmic'] }
+  )()
+}
+
 interface FetchCosmicObjectsParams {
   bucketSlug?: string
   readKey?: string
@@ -44,7 +48,7 @@ interface FetchCosmicObjectsParams {
   limit?: number
 }
 
-export async function fetchCosmicObjects({
+async function _fetchCosmicObjects({
   bucketSlug,
   readKey,
   type,
@@ -58,13 +62,19 @@ export async function fetchCosmicObjects({
   })
 
   const data = await cosmic.objects
-    .find({
-      type,
-    })
+    .find({ type })
     .props(props)
     .depth(depth)
     .limit(limit)
 
   return data.objects
+}
+
+export function fetchCosmicObjects(params: FetchCosmicObjectsParams) {
+  return unstable_cache(
+    () => _fetchCosmicObjects(params),
+    [JSON.stringify(params)],
+    { tags: ['cosmic'] }
+  )()
 }
 
