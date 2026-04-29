@@ -159,9 +159,75 @@
   }
 }
 
+.donate-card {
+  background-color: #22300d;
+  border-radius: 30px;
+  padding: 40px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.donate-header {
+  margin-bottom: 28px;
+}
+
+.donate-title {
+  font-size: clamp(1.75rem, 6vw, 40px);
+  font-weight: 700;
+  color: #fefae1;
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+
+.donate-subtitle {
+  color: #fce794;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.donate-button {
+  display: inline-block;
+  padding: 16px 40px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  background-color: #fce794;
+  color: #22300d;
+  text-decoration: none;
+  font-family: var(--font-league-spartan), Arial, sans-serif;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.donate-button:hover {
+  background-color: #f5d84a;
+  transform: translateY(-1px);
+}
+
+.donate-button:active {
+  transform: translateY(0);
+}
+
 @media (max-width: 768px) {
   .contact-content {
     padding: 40px 16px;
+  }
+
+  .donate-card {
+    padding: 28px 24px;
+  }
+
+  .donate-title {
+    font-size: 32px;
+  }
+
+  .donate-subtitle {
+    font-size: 18px;
+  }
+
+  .donate-button {
+    font-size: 16px;
+    padding: 14px 28px;
   }
 
   .contact-card {

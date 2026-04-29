@@ -68,6 +68,21 @@ export default function ContactPage() {
       
       <div className="contact-content">
         <div className="contact-container">
+          <div className="donate-card">
+            <div className="donate-header">
+              <h2 className="donate-title">Support BRYTE</h2>
+              <p className="donate-subtitle">Help us continue our mission by making a gift.</p>
+            </div>
+            <a
+              href="https://go.brown.edu/BRYTE_Gifts"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="donate-button"
+            >
+              Donate to BRYTE
+            </a>
+          </div>
+
           <div className="contact-card">
             <div className="contact-header">
               <h1 className="contact-title">Contact Us</h1>
