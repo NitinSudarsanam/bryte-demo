@@ -1,3 +1,5 @@
+export const revalidate = 60
+
 import { NextResponse } from "next/server";
 import { createBucketClient } from "@cosmicjs/sdk";
 

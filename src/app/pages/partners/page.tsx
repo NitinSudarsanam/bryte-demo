@@ -1,3 +1,5 @@
+export const revalidate = 60
+
 import Masthead from "@/app/components/masthead/masthead";
 import Slideshow from "@/app/components/slideshow";
 import Section from "@/app/components/section/section";

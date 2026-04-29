@@ -1,3 +1,5 @@
+export const revalidate = 60
+
 import DOMPurify from "isomorphic-dompurify";
 import { fetchCosmicObject } from "@/app/lib/cosmic";
 import CalendarEmbed from "./calendar";

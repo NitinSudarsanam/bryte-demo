@@ -1,3 +1,5 @@
+export const revalidate = 60
+
 import { fetchCosmicObject } from "@/app/lib/cosmic";
 import HomePageClient from "./HomePageClient";
 
