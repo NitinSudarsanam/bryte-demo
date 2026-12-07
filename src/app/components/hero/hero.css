@@ -1,0 +1,161 @@
+.hero {
+  --hero-gap: clamp(1.25rem, 3vh, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - var(--nav-height));
+  margin-left: calc(var(--page-gutter, 0px) * -1);
+  margin-right: calc(var(--page-gutter, 0px) * -1);
+  padding: var(--hero-gap) var(--page-gutter, 1rem);
+  background-color: var(--ink);
+  color: var(--cream);
+  text-align: center;
+}
+
+.hero__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hero-gap);
+}
+
+.hero__stack > * {
+  animation: hero-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero__stack > :nth-child(2) { animation-delay: 0.1s; }
+.hero__stack > :nth-child(3) { animation-delay: 0.2s; }
+.hero__stack > :nth-child(4) { animation-delay: 0.3s; }
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.hero__display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  margin: 0;
+  font-size: clamp(3.75rem, 10.5vw, 9.5rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* League Spartan caps leave ~0.15em of empty box below the baseline and overflow
+   ~0.04em above it at line-height 0.8; offset both so the subtitle sits mid-way. */
+.hero__display:not(.hero__whole) {
+  margin-bottom: -0.146em;
+}
+
+.hero__whole {
+  margin-top: 0.04em;
+}
+
+.hero__subtitle {
+  margin: 0;
+  padding: 0.7em 1.6em;
+  border-radius: 999px;
+  background-color: var(--orange);
+  color: var(--cream);
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.hero__word-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45em;
+  height: 0.72em;
+  padding: 0 0.28em;
+  border-radius: 999px;
+  background-color: var(--cream);
+  color: var(--ink);
+}
+
+.hero__word {
+  font-size: 0.34em;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.hero__word--fading {
+  opacity: 0;
+  transform: translateY(0.2em);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem 2rem;
+  margin-top: calc(var(--hero-gap) * 0.5);
+}
+
+.hero__button {
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 32px;
+  border-radius: 999px;
+  background-color: var(--butter);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero__button:hover {
+  background-color: var(--cream);
+}
+
+.hero__link {
+  color: var(--cream);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.hero__link:hover {
+  color: var(--butter);
+}
+
+.hero__button:focus-visible,
+.hero__link:focus-visible {
+  outline: 2px solid var(--butter);
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .hero__display {
+    font-size: clamp(3rem, 17vw, 4.5rem);
+  }
+
+  .hero__subtitle {
+    padding: 0.75em 1.25em;
+    border-radius: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__stack > * {
+    animation: none;
+  }
+
+  .hero__word {
+    transition: none;
+  }
+}

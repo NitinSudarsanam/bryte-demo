@@ -1,9 +1,9 @@
 "use client";
 import * as React from "react";
+import Image from "next/image";
 import classNames from "classnames";
 import "./section.css";
 
-// Type definitions
 export interface SectionProps {
   title: string;
   content: React.ReactNode;
@@ -45,13 +45,20 @@ const Section: React.FC<SectionProps> = ({
       style={sectionStyle}
     >
       <div className="section__text-content">
-        <h2 className="section__title">{title}</h2>
-        <div className="section__body">{content}</div>
+        <h2 className="section__title h2-display">{title}</h2>
+        <div className="section__body prose">{content}</div>
       </div>
 
       {image && image.src && (
         <div className="section__image-container">
-          <img src={image.src} alt={image.alt} className="section__image" />
+          <Image
+            src={image.src}
+            alt={image.alt}
+            width={600}
+            height={400}
+            className="section__image"
+            unoptimized
+          />
         </div>
       )}
     </div>

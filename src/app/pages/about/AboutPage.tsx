@@ -1,10 +1,15 @@
 "use client";
 
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtml from "sanitize-html";
 import AccordionComponent from "@/app/components/accordion";
 import Section from "@/app/components/section/section";
-import "./about.css";
 import Masthead from "@/app/components/masthead/masthead";
+import EmptyState from "@/app/components/empty-state";
+import PageCta from "@/app/components/page-cta";
+import { parsePageTitle } from "@/app/lib/cosmic-masthead";
+import { getSectionImage, type CosmicImage } from "@/app/lib/cosmic-images";
+import type { SiteSettings } from "@/app/lib/site-settings";
+import "./about.css";
 
 interface CosmicSection {
   id: string;
@@ -23,6 +28,7 @@ interface CosmicData {
   metadata: {
     title?: string;
     sections?: CosmicSection[];
+    [key: string]: unknown;
   };
 }
 
@@ -45,29 +51,27 @@ interface TeamSection {
   };
 }
 
-interface ValuesSection {
+interface IntroSection {
+  slug?: string;
   metadata?: {
     header?: string;
     body_text?: string;
-    images?: Array<{
-      title?: string;
-      metadata?: {
-        image?: {
-          imgix_url?: string;
-          url?: string;
-        };
-      };
-    }>;
+    images?: CosmicImage[];
   };
 }
 
+const INTRO_THEMES = [
+  { background: "var(--butter)", text: "var(--darkgreen)", imagePosition: "right" },
+  { background: "var(--darkgreen)", text: "var(--cream)", imagePosition: "left" },
+] as const;
+
 interface AboutPageProps {
   cosmic: CosmicData | null;
-  valuesSection: ValuesSection | null;
+  introSections: IntroSection[];
   teamSection: TeamSection | null;
+  siteSettings: SiteSettings;
 }
 
-// Helper function to parse full_description
 function parsePersonDetails(fullDescription: string) {
   const lines = fullDescription.split("\n");
   const details: {
@@ -92,101 +96,30 @@ function parsePersonDetails(fullDescription: string) {
   return details;
 }
 
-export default function AboutPage({ cosmic, teamSection, valuesSection }: AboutPageProps) {
-  // Fallback content if Cosmic data is not available
-  const fallbackItems = [
-    {
-      id: "item-1",
-      title: "Our Mission",
-      content:
-        "BRYTE's mission is to support the self-empowerment of refugee youth by providing academic tutoring and mentoring, as well as by fostering community among students who share experiences of resettlement in the United States.",
-    },
-    {
-      id: "item-2",
-      title: "Our Values",
-      content: (
-        <>
-          <strong>Whole Child, Whole Families, Whole Care </strong>
-          <br />
-          We recognize that no child learns in a vacuum. Every child's
-          wellbeing, ability to learn, and life at home are deeply intertwined.
-          We also recognize that every child is different, with unique needs,
-          strengths, histories of trauma, and relationships to school. For these
-          reasons, we provide one-on-one tutoring and mentoring and commit to
-          meeting our youth where they are and as they are. Our goal is overall
-          wellness, rather than a sharp focus exclusively on academic outcomes.
-          <br />
-          <br />
-          <strong>Student Leadership</strong>
-          <br />
-          We are a group of undergraduate, medical, and public health students,
-          who are also advised by a board of high school-aged alumni of BRYTE.
-          We believe in the unique power, energy, and creativity of student
-          organizations and student movements. We believe student leadership
-          benefits everybody in our program, creating deep relationships that
-          transform both refugee youth and students in higher education.
-          <br />
-          <br />
-          <strong>Longitudinal Relationships</strong>
-          <br />
-          We recognize that every refugee child and refugee family has a unique
-          journey to adapting and thriving in a new environment. For this
-          reason, we work with both newly-arrived youth and youth who have lived
-          in the United States for some time. We do not adhere to a fixed policy
-          at which we "phase out" our youth but address each case on an
-          individualized basis. We form deep relationships with our students and
-          families that often last long beyond tutoring. As our students grow,
-          we create opportunities for them to exercise leadership and service in
-          their communities.
-          <br />
-          <br />
-          <strong>Self-Reflection and Accountability</strong>
-          <br />
-          We diligently document our work and create layers of accountability at
-          every step. Our work is supervised and closely advised by experts, and
-          we engage in formal didactic trainings alongside our
-          learning-by-doing. We are transparent about how we spend our resources
-          and regularly report our process and outcome measures to our
-          supporters. We evaluate our impact both quantitatively and
-          qualitatively and practice deep self-reflection, striving always to
-          improve our work.
-          <br />
-          <br />
-          <strong>Soul</strong>
-          <br />
-          We recognize that it is impossible to engage in this work without
-          being deeply moved by it. We are here to share ourselves with our
-          youth and to create the space for them to share themselves with us and
-          with each other. We embrace emotional honesty, joy, and above all,
-          love.
-        </>
-      ),
-    },
-  ];
-
+export default function AboutPage({
+  cosmic,
+  teamSection,
+  introSections,
+  siteSettings,
+}: AboutPageProps) {
   const sections = cosmic?.metadata?.sections || [];
-  
-  // Filter out the "why bryte" section from accordion items since it will be displayed separately
+
   const accordionSections = sections.filter(
     (section) => section.slug !== "about-us-why-bryte"
   );
 
-  let aboutItems =
-    accordionSections.length > 0
-      ? accordionSections.map((section, index) => ({
-          id: section.id || `item-${index + 1}`,
-          title: section.metadata?.header || "",
-          content: (
-            <div
-              dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(section.metadata?.body_text || ""),
-              }}
-            />
-          ),
-        }))
-      : fallbackItems;
+  let aboutItems = accordionSections.map((section, index) => ({
+    id: section.id || `item-${index + 1}`,
+    title: section.metadata?.header || "",
+    content: (
+      <div
+        dangerouslySetInnerHTML={{
+          __html: sanitizeHtml(section.metadata?.body_text || ""),
+        }}
+      />
+    ),
+  }));
 
-  // Add Team section as an accordion item if Team members exist
   const teamMembers = teamSection?.metadata?.people || [];
   if (teamMembers.length > 0) {
     aboutItems = [
@@ -198,11 +131,18 @@ export default function AboutPage({ cosmic, teamSection, valuesSection }: AboutP
           <div className="team-accordion-content">
             <div className="team-grid">
               {[...teamMembers].reverse().map((person, index) => {
-                const details = parsePersonDetails(person.metadata?.full_description || "");
-                const photoUrl = person.metadata?.photo?.imgix_url || person.metadata?.photo?.url;
-                
+                const details = parsePersonDetails(
+                  person.metadata?.full_description || ""
+                );
+                const photoUrl =
+                  person.metadata?.photo?.imgix_url ||
+                  person.metadata?.photo?.url;
+
                 return (
-                  <div key={person.id || `team-member-${index}`} className="team-card">
+                  <div
+                    key={person.id || `team-member-${index}`}
+                    className="team-card"
+                  >
                     <div className="team-card-header">
                       <h3 className="team-member-name">
                         {person.title}
@@ -212,9 +152,10 @@ export default function AboutPage({ cosmic, teamSection, valuesSection }: AboutP
                         <p className="team-member-role">{details.role}</p>
                       )}
                     </div>
-                    
+
                     <div className="team-card-image-container">
                       {photoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={photoUrl}
                           alt={person.title}
@@ -225,16 +166,20 @@ export default function AboutPage({ cosmic, teamSection, valuesSection }: AboutP
                       )}
                       <div className="team-card-starburst" />
                     </div>
-                    
+
                     <div className="team-card-details">
                       {details.class && (
                         <p className="team-detail">Class: {details.class}</p>
                       )}
                       {details.concentration && (
-                        <p className="team-detail">Concentration: {details.concentration}</p>
+                        <p className="team-detail">
+                          Concentration: {details.concentration}
+                        </p>
                       )}
                       {details.hometown && (
-                        <p className="team-detail">Hometown: {details.hometown}</p>
+                        <p className="team-detail">
+                          Hometown: {details.hometown}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -247,62 +192,48 @@ export default function AboutPage({ cosmic, teamSection, valuesSection }: AboutP
     ];
   }
 
+  const pageTitle = parsePageTitle(
+    cosmic?.metadata as Record<string, unknown> | undefined,
+    "About Us"
+  );
+  const intros = introSections.filter((section) => section.metadata?.header);
+
+  const renderIntro = (section: IntroSection, index: number) => {
+    const theme = INTRO_THEMES[index % INTRO_THEMES.length];
+    return (
+      <Section
+        key={section.slug || index}
+        title={section.metadata?.header || ""}
+        content={
+          <div
+            dangerouslySetInnerHTML={{
+              __html: sanitizeHtml(section.metadata?.body_text || ""),
+            }}
+          />
+        }
+        image={getSectionImage(section)}
+        imagePosition={theme.imagePosition}
+        sectionBackgroundColor={theme.background}
+        sectionTextColor={theme.text}
+      />
+    );
+  };
+
   return (
     <>
-      <Masthead
-        showLargeTitle={true}
-        showAtSymbol={false}
-        topRowPillColorClass="bryte-pill-green"
-        titleWords={["About Us"]}
-        decorativePills={[
-          {
-            colorClass: "bryte-pill-maroon",
-            size: "medium",
-            row: 0,
-            position: "left",
-          },
-          {
-            colorClass: "bryte-pill-orange",
-            size: "short",
-            row: 0,
-            position: "right",
-          },
-        ]}
-      />
+      <Masthead title={pageTitle} />
 
-      <AccordionComponent
-        items={aboutItems}
-      />
+      {intros.slice(0, 1).map((section) => renderIntro(section, 0))}
 
-      {valuesSection?.metadata && (
-        <Section
-          title={valuesSection.metadata.header || "Why BRYTE?"}
-          content={
-            <div
-              dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(valuesSection.metadata.body_text || ""),
-              }}
-            />
-          }
-          image={
-            valuesSection.metadata.images?.[0]?.metadata?.image
-              ? {
-                  src:
-                    valuesSection.metadata.images[0].metadata.image.imgix_url ||
-                    valuesSection.metadata.images[0].metadata.image.url ||
-                    "",
-                  alt:
-                    valuesSection.metadata.images[0].title ||
-                    valuesSection.metadata.header ||
-                    "Our Values",
-                }
-              : undefined
-          }
-          imagePosition="right"
-          sectionBackgroundColor="var(--darkgreen)"
-          sectionTextColor="#fff"
-        />
+      {aboutItems.length > 0 ? (
+        <AccordionComponent items={aboutItems} />
+      ) : (
+        intros.length === 0 && <EmptyState title="About content updating" />
       )}
+
+      {intros.slice(1).map((section, index) => renderIntro(section, index + 1))}
+
+      <PageCta settings={siteSettings} />
     </>
   );
 }

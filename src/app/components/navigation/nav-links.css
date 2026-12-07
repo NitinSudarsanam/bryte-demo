@@ -24,13 +24,12 @@
   border-radius: 4px;
   font-size: 15px;
   color: var(--nav-text, #fefae1);
-  font-family: var(--font-league-spartan);
   text-decoration: none;
   white-space: nowrap;
 }
 
 .NavLink:focus {
-  box-shadow: 0 0 0 2px var(--violet-7);
+  box-shadow: 0 0 0 2px var(--butter);
 }
 
 .NavLink--logo {
@@ -40,7 +39,7 @@
 
 .NavLink--cta {
   background-color: var(--nav-cta-bg, #fce794);
-  color: var(--nav-cta-text, #6e7e4a);
+  color: var(--nav-cta-text, #22300d);
   padding: 8px 3.5vw;
   border-radius: 20px;
   font-size: 17px;
@@ -52,22 +51,24 @@
 
 /* Vertical (mobile drawer) overrides */
 .NavLinksList--vertical .NavLink {
-  padding: 14px 20px;
+  padding: 14px 16px;
   font-size: 18px;
   white-space: normal;
   border-radius: 6px;
   min-height: 44px;
   box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
 }
 
 .NavLinksList--vertical .NavLink--logo {
-  padding: 16px 20px;
+  padding: 16px;
   margin-right: 0;
   justify-content: center;
 }
 
 .NavLinksList--vertical .NavLink--cta {
-  margin: 8px 20px 0;
+  margin: 8px 0 0;
   justify-content: center;
 }
 

@@ -36,22 +36,28 @@ function escapeHtml(text: string): string {
 
 export async function POST(req: Request) {
   try {
+    const emailUser = process.env.EMAIL_USER
+    const emailPass = process.env.EMAIL_PASS
+    if (!emailUser || !emailPass) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("EMAIL_USER or EMAIL_PASS is not configured")
+      }
+      return NextResponse.json(
+        { error: "Contact form is temporarily unavailable" },
+        { status: 503 }
+      )
+    }
+
     // CSRF: require same-origin (Origin matches request URL origin)
     const origin = req.headers.get("origin")
     if (origin) {
       try {
         const requestOrigin = new URL(req.url).origin
         if (origin !== requestOrigin) {
-          return NextResponse.json(
-            { error: "Forbidden" },
-            { status: 403 }
-          )
+          return NextResponse.json({ error: "Forbidden" }, { status: 403 })
         }
       } catch {
-        return NextResponse.json(
-          { error: "Forbidden" },
-          { status: 403 }
-        )
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 })
       }
     }
 
@@ -77,10 +83,7 @@ export async function POST(req: Request) {
     const messageStr = String(message).trim()
 
     if (nameStr.length > MAX_NAME_LENGTH) {
-      return NextResponse.json(
-        { error: "Name is too long" },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: "Name is too long" }, { status: 400 })
     }
     if (messageStr.length > MAX_MESSAGE_LENGTH) {
       return NextResponse.json(
@@ -95,72 +98,33 @@ export async function POST(req: Request) {
       )
     }
 
-    // Initialize Cosmic client (only if you want to log submissions)
-    // Commenting out Cosmic storage due to schema restrictions
-    /*
-    const cosmic = createBucketClient({
-      bucketSlug: process.env.COSMIC_BUCKET_SLUG!,
-      readKey: process.env.COSMIC_READ_KEY!,
-      writeKey: process.env.COSMIC_WRITE_KEY!,
-    })
-
-    // Generate a unique slug for the contact submission
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
-    const slug = `contact-inquiry-${name.toLowerCase().replace(/\s+/g, '-')}-${timestamp}`
-    
-    await cosmic.objects.insertOne({
-      type: "sections",
-      slug: slug,
-      title: `Contact Inquiry from ${name}`,
-      metadata: {
-        contact_name: name,
-        contact_email: email,
-        contact_message: message,
-        submission_date: new Date().toISOString().split('T')[0],
-        submission_type: "contact-form",
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: emailUser,
+        pass: emailPass,
       },
     })
-    */
 
-    // Send email notification to ethan_seiz@brown.edu
-    try {
-      const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user: process.env.EMAIL_USER, // Your email
-          pass: process.env.EMAIL_PASS, // Your app password
-        },
-      })
+    const safeName = escapeHtml(nameStr)
+    const safeEmail = escapeHtml(emailStr)
+    const safeMessage = escapeHtml(messageStr).replace(/\n/g, "<br>")
 
-      const safeName = escapeHtml(nameStr)
-      const safeEmail = escapeHtml(emailStr)
-      const safeMessage = escapeHtml(messageStr).replace(/\n/g, "<br>")
-
-      const mailOptions = {
-        from: process.env.EMAIL_USER,
-        to: process.env.EMAIL_USER,
-        subject: `New Contact Form Submission from ${safeName}`,
-        html: `
-          <h2>New Contact Form Submission</h2>
-          <p><strong>Name:</strong> ${safeName}</p>
-          <p><strong>Email:</strong> ${safeEmail}</p>
-          <p><strong>Message:</strong></p>
-          <p>${safeMessage}</p>
-          <hr>
-          <p><em>This message was sent from the contact form on your website.</em></p>
-        `,
-      }
-
-      await transporter.sendMail(mailOptions)
-      if (process.env.NODE_ENV === "development") {
-        console.log("Email sent successfully")
-      }
-    } catch (emailError) {
-      if (process.env.NODE_ENV === "development") {
-        console.error("Email sending failed:", emailError)
-      }
-      // Don't fail the entire request if email fails
-    }
+    await transporter.sendMail({
+      from: emailUser,
+      to: emailUser,
+      replyTo: emailStr,
+      subject: `New Contact Form Submission from ${safeName}`,
+      html: `
+        <h2>New Contact Form Submission</h2>
+        <p><strong>Name:</strong> ${safeName}</p>
+        <p><strong>Email:</strong> ${safeEmail}</p>
+        <p><strong>Message:</strong></p>
+        <p>${safeMessage}</p>
+        <hr>
+        <p><em>This message was sent from the contact form on your website.</em></p>
+      `,
+    })
 
     return NextResponse.json({ success: true })
   } catch (error) {
@@ -168,7 +132,7 @@ export async function POST(req: Request) {
       console.error("Contact API error:", error)
     }
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: "Failed to send message. Please try again later." },
       { status: 500 }
     )
   }

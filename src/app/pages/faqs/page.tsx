@@ -1,27 +1,32 @@
-export const dynamic = 'force-dynamic'
+export const revalidate = 60;
 
-import { fetchCosmicObject } from "@/app/lib/cosmic";
+import type { Metadata } from "next";
+import { fetchCosmicObjectOrNull } from "@/app/lib/cosmic";
+import { fetchSiteSettings } from "@/app/lib/site-settings";
 import FAQsPageClient from "./FAQsPageClient";
 
-export default async function FAQsPage() {
-  // Fetch "faq-partners" page object from Cosmic using the correct bucket
-  let cosmic;
-  try {
-    cosmic = await fetchCosmicObject({
-      bucketSlug: process.env.COSMIC_BUCKET_SLUG!,
-      readKey: process.env.COSMIC_READ_KEY!,
+export const metadata: Metadata = {
+  title: "FAQ",
+  description:
+    "Frequently asked questions about tutoring with BRYTE at Brown University.",
+};
+
+async function fetchFaqPage() {
+  // Prefer slug `faqs`; fall back to legacy `faq-partners`
+  for (const slug of ["faqs", "faq-partners"] as const) {
+    const page = await fetchCosmicObjectOrNull({
       type: "pages",
-      slug: "faq-partners",
+      slug,
       props: "slug,title,metadata,type",
       depth: 1,
     });
-  } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Error fetching FAQ:", error);
-    }
-    // If the FAQ object doesn't exist in Cosmic, use fallback data
-    cosmic = null;
+    if (page) return page;
   }
+  return null;
+}
 
-  return <FAQsPageClient cosmic={cosmic} />;
+export default async function FAQsPage() {
+  const cosmic = await fetchFaqPage();
+  const siteSettings = await fetchSiteSettings();
+  return <FAQsPageClient cosmic={cosmic as never} siteSettings={siteSettings} />;
 }

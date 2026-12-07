@@ -1,0 +1,47 @@
+.page-cta {
+  width: 100%;
+  max-width: var(--content-max, 1100px);
+  margin: var(--space-block) auto 0;
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background-color: var(--maroon);
+  color: var(--cream);
+  text-align: center;
+}
+
+.page-cta__heading {
+  margin-bottom: 1.5rem;
+}
+
+.page-cta__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.page-cta__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 10rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  background-color: var(--butter);
+  color: var(--darkgreen);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.page-cta__link:hover {
+  background-color: var(--cream);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  .page-cta__link {
+    width: 100%;
+  }
+}

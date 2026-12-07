@@ -1,60 +1,28 @@
-.resources-page {
-  background-color: #fefae1;
-  font-family: var(--font-league-spartan), Arial, sans-serif;
-  min-height: 100vh;
-}
-
-/* Full-width inner content */
 .resources-inner {
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--content-max, 1100px);
   margin: 0 auto;
-  padding: 40px 20px;
 }
 
 .resources-section {
-  margin-bottom: 60px;
+  margin-top: var(--space-block);
 }
 
-.section-heading {
-  color: #22300d;
-  font-size: clamp(1.75rem, 8vw, 48px);
-  font-weight: 700;
+.resources-heading {
+  color: var(--darkgreen);
+}
+
+.error-message,
+.no-resources-message {
+  padding: 1.25rem;
+  font-size: var(--fs-body);
   text-align: center;
-  margin-bottom: 32px;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
 }
 
 .error-message {
-  color: #9b3c35;
-  font-size: 18px;
-  text-align: center;
-  padding: 20px;
+  color: var(--maroon);
 }
 
 .no-resources-message {
-  color: #22300d;
-  font-size: 18px;
-  text-align: center;
-  padding: 20px;
-}
-
-/* Space between link sections */
-.resources-inner > * + * {
-  margin-top: 12px;
-}
-
-@media (max-width: 768px) {
-  .resources-inner {
-    padding: 24px 16px;
-  }
-
-  .section-heading {
-    font-size: 36px;
-  }
-
-  .resources-section {
-    margin-bottom: 40px;
-  }
+  color: var(--darkgreen);
 }

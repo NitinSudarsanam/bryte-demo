@@ -1,3 +1,5 @@
-export default function CommunityPage() {
-  return null;
+import { redirect } from "next/navigation";
+
+export default function CommunityRedirect() {
+  redirect("/pages/about");
 }

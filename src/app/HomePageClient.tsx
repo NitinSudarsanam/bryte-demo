@@ -1,22 +1,18 @@
 "use client";
 
-import DOMPurify from "isomorphic-dompurify";
-import Masthead from "@/app/components/masthead/masthead";
-import Section from "@/app/components/section/section";
+import Hero from "@/app/components/hero/Hero";
+import HowItWorks from "@/app/components/how-it-works/HowItWorks";
+import Slideshow from "@/app/components/slideshow";
 import HomeStats from "@/app/components/home-stats";
 import type { HomeStatItem } from "@/app/components/home-stats";
-
-interface CosmicImage {
-  id: string;
-  slug?: string;
-  title?: string;
-  metadata?: {
-    image?: {
-      imgix_url?: string;
-      url?: string;
-    };
-  };
-}
+import PageCta from "@/app/components/page-cta";
+import EmptyState from "@/app/components/empty-state";
+import {
+  resolveSlideshowImages,
+  type CosmicImage,
+} from "@/app/lib/cosmic-images";
+import { parseHeroContent } from "@/app/lib/cosmic-masthead";
+import type { SiteSettings } from "@/app/lib/site-settings";
 
 interface CosmicSection {
   id: string;
@@ -24,7 +20,6 @@ interface CosmicSection {
   metadata: {
     header: string;
     body_text: string;
-    images?: string[] | CosmicImage[];
   };
 }
 
@@ -33,10 +28,10 @@ interface CosmicData {
     title?: string;
     sections?: CosmicSection[];
     images?: CosmicImage[];
+    [key: string]: unknown;
   };
 }
 
-/** Cosmic section object for home-stats (slug: home-stats) - supports various metadata shapes */
 interface HomeStatsSection {
   id?: string;
   slug?: string;
@@ -44,69 +39,111 @@ interface HomeStatsSection {
   metadata?: Record<string, unknown>;
 }
 
-interface HomePageClientProps {
-  cosmic: CosmicData | null;
-  homeStatsSection?: HomeStatsSection | null;
+interface HomeSlideshowSection {
+  id?: string;
+  slug?: string;
+  title?: string;
+  metadata?: {
+    images?: string[] | CosmicImage[];
+  };
 }
 
-const DEFAULT_HOME_STATS: HomeStatItem[] = [
-  { value: "170+", description: "refugee youth in grades K-12", bubble_color: "maroon" },
-  { value: "& 3,497", description: "refugee youth in grades K-12", bubble_color: "orange" },
-];
+interface HomePageClientProps {
+  cosmic: CosmicData | null;
+  howItWorks: { title: string; bodyHtml: string } | null;
+  homeStatsSection?: HomeStatsSection | null;
+  homeSlideshowSection?: HomeSlideshowSection | null;
+  siteSettings: SiteSettings;
+}
 
-/** Parse one stat item from various Cosmic shapes (flat or nested in .metadata) */
 function parseStatItem(item: unknown): HomeStatItem | null {
   if (!item || typeof item !== "object") return null;
   const o = item as Record<string, unknown>;
   const meta = o.metadata as Record<string, unknown> | undefined;
   const value = (o.value ?? meta?.value ?? "") as string;
   const description = (o.description ?? meta?.description ?? "") as string;
-  const bubble_color = (o.bubble_color ?? meta?.bubble_color ?? o.color ?? meta?.color) as string | undefined;
+  const bubble_color = (o.bubble_color ??
+    meta?.bubble_color ??
+    o.color ??
+    meta?.color) as string | undefined;
   if (!value && !description) return null;
   return {
-    value: String(value).trim() || "—",
+    value: String(value).trim(),
     description: String(description).trim() || "",
     bubble_color: bubble_color ? String(bubble_color).trim() : undefined,
   };
 }
 
-/**
- * Parse "170+ refugee youth in grades K-12 & 3,497 refugee youth in grades K-12" style text
- * into two stats: value "170+", description "refugee youth..."; value "&", description "3,497 refugee youth..."
- */
-function parseHomeStatsFromText(text: string): HomeStatItem[] {
-  const trimmed = String(text).trim();
-  if (!trimmed) return [];
-  const parts = trimmed.split(/\s+&\s+/);
-  if (parts.length < 2) return [];
-  const result: HomeStatItem[] = [];
-  const firstPart = parts[0].trim();
-  const firstMatch = firstPart.match(/^(\d+\+?)\s+(.+)$/);
-  if (firstMatch) {
-    result.push({
-      value: firstMatch[1],
-      description: firstMatch[2].trim(),
-      bubble_color: "maroon",
-    });
-  }
-  result.push({
-    value: "&",
-    description: parts[1].trim(),
-    bubble_color: "orange",
-  });
-  return result;
+function stripHtmlToText(html: string): string {
+  return String(html)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-/** Parse home-stats section from Cosmic into HomeStatItem[]; tries repeatable array then body text */
+function parseHomeStatsFromText(text: string): HomeStatItem[] {
+  const cleaned = stripHtmlToText(text);
+  if (!cleaned) return [];
+
+  const parts = cleaned
+    .split(/\s*&\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return [];
+
+  const colors: Array<"maroon" | "orange" | "green"> = [
+    "maroon",
+    "orange",
+    "green",
+  ];
+  const result: HomeStatItem[] = [];
+
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    const match = part.match(/^(\d[\d,]*(?:\+)?)(?:\s+(.+))?$/);
+    if (match) {
+      result.push({
+        value: match[1],
+        description: (match[2] || "").trim(),
+        bubble_color: colors[i % colors.length],
+      });
+      continue;
+    }
+
+    if (i > 0 && result.length > 0 && !result[result.length - 1].description) {
+      result[result.length - 1].description = part;
+    } else {
+      result.push({
+        value: i === 1 && parts.length === 2 ? "&" : part.split(/\s+/)[0] || "",
+        description: part,
+        bubble_color: colors[i % colors.length],
+      });
+    }
+  }
+
+  return result.filter((item) => item.value || item.description);
+}
+
 function parseHomeStats(section: HomeStatsSection | null | undefined): HomeStatItem[] {
   if (!section?.metadata || typeof section.metadata !== "object") return [];
   const meta = section.metadata as Record<string, unknown>;
   const raw = meta.stats ?? meta.stat_items ?? meta.items ?? meta.entries;
   if (Array.isArray(raw) && raw.length > 0) {
-    const parsed = raw.map(parseStatItem).filter((item): item is HomeStatItem => item !== null);
+    const parsed = raw
+      .map(parseStatItem)
+      .filter((item): item is HomeStatItem => item !== null);
     if (parsed.length > 0) return parsed;
   }
-  const bodyText = (meta.body_text ?? meta.content ?? meta.text ?? meta.description) as string | undefined;
+  const bodyText = (meta.body_text ??
+    meta.content ??
+    meta.text ??
+    meta.description) as string | undefined;
   if (bodyText && typeof bodyText === "string") {
     const fromText = parseHomeStatsFromText(bodyText);
     if (fromText.length > 0) return fromText;
@@ -114,120 +151,58 @@ function parseHomeStats(section: HomeStatsSection | null | undefined): HomeStatI
   return [];
 }
 
-export default function HomePageClient({ cosmic, homeStatsSection }: HomePageClientProps) {
+export default function HomePageClient({
+  cosmic,
+  howItWorks,
+  homeStatsSection,
+  homeSlideshowSection,
+  siteSettings,
+}: HomePageClientProps) {
   const homeStatsFromSection = parseHomeStats(homeStatsSection);
   const homeStatsFromPage = parseHomeStats(
-    cosmic?.metadata?.sections?.find((s) => s.slug === "home-stats") as HomeStatsSection | undefined
+    cosmic?.metadata?.sections?.find((s) => s.slug === "home-stats") as
+      | HomeStatsSection
+      | undefined
   );
   const homeStats =
     homeStatsFromSection.length > 0
       ? homeStatsFromSection
       : homeStatsFromPage.length > 0
         ? homeStatsFromPage
-        : DEFAULT_HOME_STATS;
+        : [];
 
-  // Find the "What's BRYTE" section
-  const whatsBryteSection = cosmic?.metadata?.sections?.find(
-    (section) => 
-      section.slug?.toLowerCase().includes("what") || 
-      section.metadata?.header?.toLowerCase().includes("what")
-  );
-
-  // Find the "Why BRYTE" section from the home page sections
-  const whyBryteSection = cosmic?.metadata?.sections?.find(
-    (section) => section.slug === "about-us-why-bryte"
-  );
-
-  // Find the "home-why-bryte" section for the new section
-  const homeWhyBryteSection = cosmic?.metadata?.sections?.find(
-    (section) => section.slug === "home-why-bryte"
-  );
-
-  // Get all images from page metadata
   const pageImages = cosmic?.metadata?.images || [];
+  const slideshowSlides = homeSlideshowSection
+    ? resolveSlideshowImages(homeSlideshowSection, pageImages)
+    : [];
 
-  // Helper function to extract image from section
-  const getSectionImage = (section: CosmicSection | undefined) => {
-    if (!section?.metadata?.images) return undefined;
-    const sectionImageIds = section.metadata.images;
-    if (!Array.isArray(sectionImageIds) || sectionImageIds.length === 0) {
-      return undefined;
-    }
-    const firstImageRef = sectionImageIds[0];
-    let imageId: string | undefined;
-    if (typeof firstImageRef === "string") {
-      imageId = firstImageRef;
-    } else if (typeof firstImageRef === "object" && firstImageRef?.id) {
-      imageId = firstImageRef.id;
-    }
-    if (imageId && pageImages.length > 0) {
-      const matchedImage = pageImages.find((img: CosmicImage) => img.id === imageId);
-      if (matchedImage?.metadata?.image) {
-        return {
-          src: matchedImage.metadata.image.imgix_url || matchedImage.metadata.image.url || "",
-          alt: matchedImage.title || section.metadata.header || "",
-        };
-      }
-    }
-    if (typeof firstImageRef === "object" && firstImageRef?.metadata?.image) {
-      return {
-        src: firstImageRef.metadata.image.imgix_url || firstImageRef.metadata.image.url || "",
-        alt: firstImageRef.title || section.metadata.header || "",
-      };
-    }
-    return undefined;
-  };
+  const hero = parseHeroContent(
+    cosmic?.metadata as Record<string, unknown> | undefined
+  );
 
   return (
     <div>
-      <Masthead
-        showAtSymbol={true}
-        topRowPillColorClass="bryte-pill-maroon"
-        subtitle="Brown Refugee Youth Tutoring & Enrichment"
-        animatedWords={["child", "family", "care"]}
-        showWholeSection={true}
+      <Hero
+        subtitle={hero.subtitle || "Brown Refugee Youth Tutoring & Enrichment"}
+        animatedWords={hero.animatedWords || ["child", "family", "care"]}
+        primaryCta={{
+          href: "/pages/contact",
+          label: siteSettings.ctaJoinLabel || "Join Us",
+        }}
+        secondaryCta={{ href: "/pages/about", label: "About us" }}
       />
-      {/* What's BRYTE? Section - theme yellow background */}
-      <div style={{ marginTop: "60px" }}>
-        {whatsBryteSection?.metadata && (
-          <Section
-            title={whatsBryteSection.metadata.header || "WHAT'S BRYTE?"}
-            content={
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(whatsBryteSection.metadata.body_text || ""),
-                }}
-              />
-            }
-            image={getSectionImage(whatsBryteSection)}
-            imagePosition="right"
-            sectionBackgroundColor="#fce794"
-            sectionTextColor="#22300d"
-            className="whats-bryte-section"
-          />
-        )}
-        {homeStats.length > 0 && (
-          <HomeStats stats={homeStats} />
-        )}
-      </div>
-      {/* home-why-bryte Section - green background */}
-      {homeWhyBryteSection?.metadata && (
-        <Section
-          title={homeWhyBryteSection.metadata.header || "Why BRYTE?"}
-          content={
-            <div
-              dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(homeWhyBryteSection.metadata.body_text || ""),
-              }}
-            />
-          }
-          image={getSectionImage(homeWhyBryteSection)}
-          imagePosition="right"
-          sectionBackgroundColor="var(--darkgreen)"
-          sectionTextColor="#fefae1"
-          className="whats-bryte-section"
-        />
+
+      {!cosmic && homeStats.length === 0 && slideshowSlides.length === 0 && (
+        <EmptyState title="Home content updating" />
       )}
+
+      {homeStats.length > 0 && <HomeStats stats={homeStats} />}
+      {howItWorks && (
+        <HowItWorks title={howItWorks.title} bodyHtml={howItWorks.bodyHtml} />
+      )}
+      {slideshowSlides.length > 0 && <Slideshow slides={slideshowSlides} />}
+
+      <PageCta settings={siteSettings} />
     </div>
   );
 }

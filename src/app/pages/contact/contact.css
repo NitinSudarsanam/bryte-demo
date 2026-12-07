@@ -1,87 +1,133 @@
-.contact-page {
-  background-color: #fefae1;
-  font-family: var(--font-league-spartan), Arial, sans-serif;
-  min-height: 100vh;
-}
-
 .contact-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  min-height: 60vh;
+  width: 100%;
+  max-width: var(--content-max, 1100px);
+  margin: var(--space-block) auto 0;
 }
 
 .contact-container {
-  max-width: 600px;
-  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas: "form donate";
+  align-items: start;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.contact-container:not(:has(.donate-card)) {
+  grid-template-columns: minmax(0, 680px);
+  grid-template-areas: "form";
+  justify-content: center;
+}
+
+.contact-card,
+.donate-card {
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
 }
 
 .contact-card {
-  background-color: #fce794;
-  border-radius: 30px;
-  padding: 40px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  grid-area: form;
+  background-color: var(--butter);
+  color: var(--darkgreen);
 }
 
-.contact-header {
+.donate-card {
+  grid-area: donate;
+  position: sticky;
+  top: 6rem;
+  background-color: var(--darkgreen);
+  color: var(--cream);
   text-align: center;
-  margin-bottom: 32px;
 }
 
-.contact-title {
-  font-size: clamp(1.75rem, 6vw, 40px);
-  font-weight: 700;
-  color: #22300d;
-  margin-bottom: 12px;
-  line-height: 1.2;
+.contact-header,
+.donate-header {
+  margin-bottom: 1.75rem;
+}
+
+.contact-header,
+.donate-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.contact-header::after,
+.donate-header::after {
+  content: "";
+  width: 56px;
+  height: 6px;
+  margin-top: 1.25rem;
+  border-radius: 999px;
+  background-color: var(--orange);
 }
 
 .contact-subtitle {
-  color: #22300d;
-  font-size: 20px;
-  line-height: 1.4;
+  max-width: 46ch;
+}
+
+.contact-title,
+.donate-title {
+  margin: 0 0 0.75rem;
+}
+
+.contact-subtitle,
+.donate-subtitle {
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+}
+
+.contact-subtitle + .contact-subtitle {
+  margin-top: 0.25rem;
+}
+
+.contact-subtitle a {
+  color: var(--maroon);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.donate-subtitle {
+  color: var(--butter);
 }
 
 .contact-form {
   display: grid;
-  gap: 24px;
+  gap: 1.25rem;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
+  gap: 0.5rem;
 }
 
 .form-label {
-  display: block;
-  font-weight: 600;
-  color: #22300d;
-  margin-bottom: 8px;
-  font-size: 18px;
+  font-size: 1rem;
+  font-weight: 700;
   line-height: 1.2;
 }
 
 .form-input,
 .form-textarea {
   width: 100%;
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: 0.85rem 1rem;
   border: 2px solid #d4b05f;
-  font-size: 16px;
-  line-height: 1.4;
+  border-radius: 14px;
   outline: none;
-  background-color: #fefae1;
-  color: #22300d;
-  font-family: var(--font-league-spartan), Arial, sans-serif;
-  box-sizing: border-box;
+  background-color: var(--cream);
+  color: var(--darkgreen);
+  font-size: 1rem;
+  line-height: 1.4;
   transition: border-color 0.2s, background-color 0.2s;
 }
 
 .form-input:focus,
 .form-textarea:focus {
-  border-color: #9b3c35;
-  background-color: #ffffff;
+  border-color: var(--maroon);
+  background-color: #fff;
 }
 
 .form-input::placeholder,
@@ -90,34 +136,53 @@
 }
 
 .form-textarea {
+  min-height: 140px;
   resize: vertical;
-  min-height: 120px;
+}
+
+.form-error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background-color: #fce8e6;
+  color: var(--maroon);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.form-error a {
+  text-decoration: underline;
+}
+
+.submit-button,
+.donate-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.95rem 1.5rem;
+  border: none;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s, transform 0.1s;
 }
 
 .submit-button {
   width: 100%;
-  padding: 16px;
-  border-radius: 12px;
-  font-size: 18px;
-  line-height: 1;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  background-color: #9b3c35;
-  color: #fefae1;
-  transition: background-color 0.2s, opacity 0.2s, transform 0.1s;
-  box-sizing: border-box;
-  text-align: center;
-  font-family: var(--font-league-spartan), Arial, sans-serif;
+  background-color: var(--maroon);
+  color: var(--cream);
+}
+
+.submit-button:hover:not(:disabled),
+.donate-button:hover {
+  transform: translateY(-1px);
 }
 
 .submit-button:hover:not(:disabled) {
   background-color: #7a2e28;
-  transform: translateY(-1px);
-}
-
-.submit-button:active:not(:disabled) {
-  transform: translateY(0);
 }
 
 .submit-button:disabled {
@@ -126,7 +191,17 @@
 }
 
 .submit-button.sent {
-  background-color: #6e7e4a;
+  background-color: var(--darkgreen);
+}
+
+.donate-button {
+  width: 100%;
+  background-color: var(--butter);
+  color: var(--darkgreen);
+}
+
+.donate-button:hover {
+  background-color: var(--cream);
 }
 
 .button-content {
@@ -151,109 +226,20 @@
 }
 
 @keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
   to {
     transform: rotate(360deg);
   }
 }
 
-.donate-card {
-  background-color: #22300d;
-  border-radius: 30px;
-  padding: 40px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  margin-bottom: 32px;
-  text-align: center;
-}
-
-.donate-header {
-  margin-bottom: 28px;
-}
-
-.donate-title {
-  font-size: clamp(1.75rem, 6vw, 40px);
-  font-weight: 700;
-  color: #fefae1;
-  margin-bottom: 12px;
-  line-height: 1.2;
-}
-
-.donate-subtitle {
-  color: #fce794;
-  font-size: 20px;
-  line-height: 1.4;
-}
-
-.donate-button {
-  display: inline-block;
-  padding: 16px 40px;
-  border-radius: 12px;
-  font-size: 18px;
-  font-weight: 600;
-  background-color: #fce794;
-  color: #22300d;
-  text-decoration: none;
-  font-family: var(--font-league-spartan), Arial, sans-serif;
-  transition: background-color 0.2s, transform 0.1s;
-}
-
-.donate-button:hover {
-  background-color: #f5d84a;
-  transform: translateY(-1px);
-}
-
-.donate-button:active {
-  transform: translateY(0);
-}
-
-@media (max-width: 768px) {
-  .contact-content {
-    padding: 40px 16px;
+@media (max-width: 860px) {
+  .contact-container {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "form"
+      "donate";
   }
 
   .donate-card {
-    padding: 28px 24px;
-  }
-
-  .donate-title {
-    font-size: 32px;
-  }
-
-  .donate-subtitle {
-    font-size: 18px;
-  }
-
-  .donate-button {
-    font-size: 16px;
-    padding: 14px 28px;
-  }
-
-  .contact-card {
-    padding: 28px 24px;
-  }
-
-  .contact-title {
-    font-size: 32px;
-  }
-
-  .contact-subtitle {
-    font-size: 18px;
-  }
-
-  .form-label {
-    font-size: 16px;
-  }
-
-  .form-input,
-  .form-textarea {
-    font-size: 15px;
-    padding: 12px 14px;
-  }
-
-  .submit-button {
-    font-size: 16px;
-    padding: 14px;
+    position: static;
   }
 }

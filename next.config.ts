@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -36,14 +38,18 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              // Next.js/Webpack dev uses eval() for source maps and HMR; allow only in development
-              process.env.NODE_ENV === "development"
+              isDev
                 ? "script-src 'self' 'unsafe-eval' 'unsafe-inline'"
                 : "script-src 'self' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com",
-              "img-src 'self' data: https: blob: https://cdn.cosmicjs.com https://imgix.cosmicjs.com",
+              "img-src 'self' data: blob: https://cdn.cosmicjs.com https://imgix.cosmicjs.com",
               "font-src 'self' data: https://fonts.gstatic.com https://*.gstatic.com",
-              "connect-src 'self' https://api.cosmicjs.com https://*.cosmicjs.com https://fonts.googleapis.com https://fonts.gstatic.com wss: ws:",
+              [
+                "connect-src 'self' https://api.cosmicjs.com https://*.cosmicjs.com https://fonts.googleapis.com https://fonts.gstatic.com",
+                isDev ? "wss: ws:" : "",
+              ]
+                .filter(Boolean)
+                .join(" "),
               "frame-src 'self' https://calendar.google.com",
               "frame-ancestors 'none'",
             ].join("; "),

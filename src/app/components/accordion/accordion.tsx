@@ -40,7 +40,7 @@ const AccordionComponent: React.FC<AccordionComponentProps> = ({
 
   return (
     <div className={classNames("accordion-container", className)}>
-      {title && <h1 className="accordion-title">{title}</h1>}
+      {title && <h2 className="accordion-title">{title}</h2>}
 
       <Accordion.Root
         className="AccordionRoot"
@@ -93,7 +93,7 @@ const AccordionContent = React.forwardRef<
     {...props}
     ref={forwardedRef}
   >
-    <div className="AccordionContentText">{children}</div>
+    <div className="AccordionContentText prose">{children}</div>
   </Accordion.Content>
 ));
 

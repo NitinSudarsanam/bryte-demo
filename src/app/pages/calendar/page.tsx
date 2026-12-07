@@ -1,71 +1,86 @@
-export const dynamic = 'force-dynamic'
+export const revalidate = 60;
 
+import type { Metadata } from "next";
+import Link from "next/link";
 import sanitizeHtml from "sanitize-html";
-import { fetchCosmicObject } from "@/app/lib/cosmic";
+import { fetchCosmicObjectOrNull } from "@/app/lib/cosmic";
+import { parsePageTitle } from "@/app/lib/cosmic-masthead";
+import { fetchSiteSettings } from "@/app/lib/site-settings";
 import CalendarEmbed from "./calendar";
 import "./calendar.css";
 import Section from "@/app/components/section/section";
 import Masthead from "@/app/components/masthead/masthead";
+import PageCta from "@/app/components/page-cta";
 
-const DEFAULT_CALENDAR_TITLE = "ETC CALENDAR";
-const DEFAULT_CALENDAR_CONTENT =
-  "Additional calendar information and events can be found here. Check back regularly for updates on upcoming BRYTE performances, workshops, and community events.";
+export const metadata: Metadata = {
+  title: "Calendar",
+  description:
+    "Upcoming BRYTE events, tutoring sessions, and community activities.",
+};
 
 export default async function CalendarPage() {
-  let calendarSection: { metadata?: { header?: string; body_text?: string } } | null = null;
-  try {
-    calendarSection = await fetchCosmicObject({
-      bucketSlug: process.env.COSMIC_BUCKET_SLUG!,
-      readKey: process.env.COSMIC_READ_KEY!,
-      type: "sections",
-      slug: "calendar-section",
-      props: "slug,title,metadata,type",
-      depth: 1,
-    });
-  } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Error fetching calendar-section:", error);
-    }
-  }
+  const calendarPage = (await fetchCosmicObjectOrNull({
+    type: "pages",
+    slug: "calendar",
+    props: "slug,title,metadata,type",
+    depth: 1,
+  })) as { metadata?: Record<string, unknown> } | null;
 
-  const title = calendarSection?.metadata?.header?.trim() || DEFAULT_CALENDAR_TITLE;
-  const bodyHtml =
-    calendarSection?.metadata?.body_text?.trim() || DEFAULT_CALENDAR_CONTENT;
-  const content = (
-    <div
-      dangerouslySetInnerHTML={{
-        __html: sanitizeHtml(bodyHtml),
-      }}
-    />
-  );
+  const calendarSection = (await fetchCosmicObjectOrNull({
+    type: "sections",
+    slug: "calendar-section",
+    props: "slug,title,metadata,type",
+    depth: 1,
+  })) as {
+    metadata?: { header?: string; body_text?: string };
+  } | null;
+
+  const title = calendarSection?.metadata?.header?.trim();
+  const bodyHtml = calendarSection?.metadata?.body_text?.trim();
+  const siteSettings = await fetchSiteSettings();
+
+  const pageTitle = parsePageTitle(calendarPage?.metadata, "Calendar");
 
   return (
     <div>
-      <Masthead
-        showLargeTitle={true}
-        showAtSymbol={false}
-        topRowPillColorClass="bryte-pill-green"
-        titleWords={["Calendar"]}
-        decorativePills={[
-          {
-            colorClass: "bryte-pill-maroon",
-            size: "medium",
-            row: 0,
-            position: "left",
-          },
-        ]}
-      />
+      <Masthead title={pageTitle} />
+
+      {(title || bodyHtml) && (
+        <Section
+            title={title || "Calendar"}
+            content={
+              bodyHtml ? (
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: sanitizeHtml(bodyHtml),
+                  }}
+                />
+              ) : (
+                <p>
+                  See upcoming tutoring and enrichment dates below. For event
+                  details, visit{" "}
+                  <Link href="/pages/events">Events</Link>.
+                </p>
+              )
+            }
+            sectionBackgroundColor="#FCE794"
+            sectionTextColor="#22300d"
+          />
+      )}
 
       <div className="calendar-container-container">
         <CalendarEmbed />
       </div>
 
-      <Section
-        title={title}
-        content={content}
-        sectionBackgroundColor="#FCE794"
-        sectionTextColor="#000"
-      />
+      <p className="page-note">
+        Looking for event descriptions?{" "}
+        <Link href="/pages/events">
+          Browse Events
+        </Link>
+        .
+      </p>
+
+      <PageCta settings={siteSettings} showCalendar={false} />
     </div>
   );
 }

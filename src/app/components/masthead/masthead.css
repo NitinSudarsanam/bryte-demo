@@ -1,339 +1,50 @@
-/* Ensure both header lines have the same width */
-.bryte-title-section {
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
-}
-/* League Spartan via layout.tsx (--font-league-spartan) */
-.league-spartan-text {
-  font-family: var(--font-league-spartan), sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 600;
-  font-style: normal;
-}
-
-:root {
-  --row-h: 3.2rem;
-}
-
-.bryte-flex-fill {
-  flex: 1;
-  min-width: 0;
-}
-
-.bryte-masthead {
-  background-color: #202b12;
-  color: #fdf8dd;
+.page-masthead {
+  --masthead-row: clamp(2.25rem, 5vw, 3.5rem);
   display: flex;
   flex-direction: column;
-  row-gap: 0.4rem;
-  box-sizing: border-box;
-  font-family: var(--font-league-spartan), sans-serif;
-  font-optical-sizing: auto;
-  font-style: normal;
-  font-weight: 600;
-
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
-  margin-right: calc(-50vw + 50%);
-  padding-left: calc(2.5rem + max(0px, (100vw - 1200px) / 2));
-  padding-right: calc(2.5rem + max(0px, (100vw - 1200px) / 2));
-  padding-top: 2rem;
-  padding-bottom: 2rem;
-}
-
-.bryte-row {
-  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  height: var(--row-h);
-  width: 100%;
-}
-
-.bryte-row-middle {
-  width: fit-content;
-  margin: 0 auto;
-}
-
-.bryte-row-top,
-.bryte-row-bottom {
-  justify-content: center;
-  width: 100%;
-}
-
-.bryte-row-middle {
-  justify-content: center;
-  width: auto;
-  margin: 0 auto;
-}
-
-/* Updated: Row for large title text */
-.bryte-row-title {
-  justify-content: center;
-  align-items: center;
-  gap: 0.4rem;
-  height: var(--row-h);
-  width: 100%;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 0.4rem;
-}
-
-.bryte-at,
-.bryte-wordmark,
-.bryte-whole-text,
-.bryte-star-wrap,
-.bryte-circle-large,
-.bryte-pill {
-  height: var(--row-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bryte-at,
-.bryte-wordmark,
-.bryte-whole-text {
-  font-size: 4rem;
-  line-height: 1;
-  white-space: nowrap;
-  margin: 0;
-  padding: 0;
-}
-
-/* Updated: Title text matches wordmark – bold for “BRYTE FAQ” style */
-.bryte-title-text {
-  font-size: 4rem;
-  line-height: 1;
-  font-weight: 700;
-  color: #fdf8dd;
-  white-space: nowrap;
-  margin: 0;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-.bryte-star-wrap {
-  width: var(--row-h);
-  flex-shrink: 0;
-}
-
-.bryte-star {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: transform 4s ease-in-out;
-  transform-origin: center;
-}
-
-.bryte-star-wrap:hover .bryte-star {
-  transform: rotate(360deg);
-}
-
-.bryte-circle-large {
-  width: var(--row-h);
-  height: var(--row-h);
-  border-radius: 50%;
-  background-color: #737f54;
-  flex-shrink: 0;
-}
-
-.bryte-pill {
-  border-radius: 999px;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fdf8dd;
-}
-
-.bryte-pill-short {
-  padding: 0 2.8rem;
-  flex-shrink: 0;
-}
-
-.bryte-pill-fixed {
-  width: 8rem;
-}
-
-.bryte-pill-long {
-  padding: 0 2.4rem;
-  font-size: 1.2rem;
-  font-weight: 400;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-left: calc(var(--page-gutter, 0px) * -1);
+  margin-right: calc(var(--page-gutter, 0px) * -1);
+  padding: clamp(2.5rem, 6vw, 4rem) var(--page-gutter, 1rem);
+  background-color: var(--ink);
+  color: var(--cream);
   text-align: center;
-  flex-grow: 1;
-  flex-shrink: 1;
-  flex-basis: 0;
-  max-width: 100%;
-  box-sizing: border-box;
 }
 
-.bryte-pill-maroon {
-  background-color: #964238;
+.page-masthead__title {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(2.5rem, 6.5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  text-wrap: balance;
 }
 
-.bryte-pill-orange {
-  background-color: #c97e3f;
-  color: #fdf8dd;
-}
-
-.bryte-pill-green {
-  background-color: #737f54;
-}
-
-.bryte-pill-light {
-  background-color: #fbf5d6;
-  color: #25311a;
-  font-size: 1.6rem;
-  font-weight: 600;
-}
-
-/* Updated: Decorative pills with three sizes */
-.bryte-pill-decorative {
-  border-radius: 999px;
-  height: var(--row-h);
+.page-masthead__band {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: clamp(0.5rem, 1vw, 0.75rem);
+  width: min(78%, 30rem);
+  height: var(--masthead-row);
 }
 
-/* Short pill - circular, same as height */
-.bryte-pill-decorative-short {
-  width: var(--row-h);
-  min-width: var(--row-h);
-  flex-shrink: 0;
+.page-masthead__line {
+  flex: 1;
+  height: 100%;
+  border-radius: 999px;
 }
 
-/* Medium pill - about 2x the height */
-.bryte-pill-decorative-medium {
-  width: calc(var(--row-h) * 2);
-  min-width: calc(var(--row-h) * 1.8);
-  flex-shrink: 0.5;
+.page-masthead__line--maroon {
+  background-color: var(--maroon);
 }
 
-/* Long pill - about 3.5x the height */
-.bryte-pill-decorative-long {
-  width: calc(var(--row-h) * 3.5);
-  min-width: calc(var(--row-h) * 3);
-  flex-shrink: 1;
+.page-masthead__line--orange {
+  background-color: var(--orange);
 }
 
-.bryte-pill-animated {
-  overflow: hidden;
-  position: relative;
-}
-
-.bryte-animated-word {
-  display: inline-block;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.bryte-animated-word--fading {
-  opacity: 0;
-  transform: translateY(0.3rem);
-}
-
-/* Mobile: prevent smushing and overflow */
-@media (max-width: 768px) {
-  :root {
-    --row-h: 2.5rem;
-  }
-
-  .bryte-masthead {
-    padding-left: 1rem;
-    padding-right: 1rem;
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
-    row-gap: 0.35rem;
-  }
-
-  .bryte-row {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.35rem;
-    height: auto;
-    min-height: var(--row-h);
-  }
-
-  .bryte-row-title {
-    flex-wrap: wrap;
-    height: auto;
-    min-height: var(--row-h);
-    gap: 0.35rem;
-  }
-
-  .bryte-at,
-  .bryte-wordmark,
-  .bryte-whole-text,
-  .bryte-title-text {
-    font-size: clamp(1.75rem, 8vw, 2.75rem);
-    white-space: nowrap;
-  }
-
-  .bryte-title-text {
-    white-space: normal;
-    word-break: break-word;
-    text-align: center;
-  }
-
-  .bryte-star-wrap,
-  .bryte-circle-large {
-    width: var(--row-h);
-    height: var(--row-h);
-    min-width: var(--row-h);
-    min-height: var(--row-h);
-  }
-
-  .bryte-pill-short,
-  .bryte-pill-fixed {
-    width: auto;
-    min-width: var(--row-h);
-    padding: 0 1rem;
-  }
-
-  .bryte-pill-long {
-    padding: 0 1rem;
-    font-size: clamp(0.85rem, 3.5vw, 1rem);
-    text-align: center;
-    max-width: 100%;
-  }
-
-  .bryte-pill-decorative-short {
-    width: var(--row-h);
-    min-width: var(--row-h);
-  }
-
-  .bryte-pill-decorative-medium {
-    width: calc(var(--row-h) * 1.5);
-    min-width: calc(var(--row-h) * 1.2);
-  }
-
-  .bryte-pill-decorative-long {
-    width: calc(var(--row-h) * 2.5);
-    min-width: calc(var(--row-h) * 2);
-  }
-
-  .bryte-pill-light {
-    font-size: 1.1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  :root {
-    --row-h: 2.2rem;
-  }
-
-  .bryte-masthead {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-  }
-
-  .bryte-at,
-  .bryte-wordmark,
-  .bryte-whole-text {
-    font-size: clamp(1.5rem, 7vw, 2.25rem);
-  }
+.page-masthead__star {
+  flex: 0 0 auto;
+  width: var(--masthead-row);
+  height: var(--masthead-row);
 }

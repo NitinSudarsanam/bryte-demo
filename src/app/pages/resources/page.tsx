@@ -1,7 +1,23 @@
+export const revalidate = 60;
+
+import type { Metadata } from "next";
+import Link from "next/link";
 import { createBucketClient } from "@cosmicjs/sdk";
+import sanitizeHtml from "sanitize-html";
 import Masthead from "@/app/components/masthead/masthead";
 import CollapsibleLinkSection from "@/app/components/links-section/links-section";
+import PageCta from "@/app/components/page-cta";
+import Section from "@/app/components/section/section";
+import { fetchCosmicObjectOrNull } from "@/app/lib/cosmic";
+import { parsePageTitle } from "@/app/lib/cosmic-masthead";
+import { fetchSiteSettings } from "@/app/lib/site-settings";
 import "./resources.css";
+
+export const metadata: Metadata = {
+  title: "Resources",
+  description:
+    "Parent and tutor resources from BRYTE for refugee youth and families in Providence.",
+};
 
 type LinksDict = Record<string, string>;
 
@@ -28,7 +44,7 @@ function decodeHTMLEntities(text: string): string {
     '&#39;': "'",
     '&nbsp;': ' ',
     '&ndash;': '–',
-    '&mdash;': '—',
+    '&mdash;': ' - ',
     '&copy;': '©',
     '&reg;': '®',
     '&trade;': '™',
@@ -78,8 +94,28 @@ function isValidTitle(title: string): boolean {
 
 export default async function ResourcesPage() {
   let parentLinks: LinksDict = {};
+  let parentSectionTitle = "";
   let tutorSections: TutorSection[] = [];
   let error: string | null = null;
+  let resourcesPageMeta: Record<string, unknown> | null = null;
+  let introHeader = "";
+  let introBody = "";
+
+  const resourcesPage = (await fetchCosmicObjectOrNull({
+    type: "pages",
+    slug: "resources",
+    props: "slug,title,metadata,type",
+    depth: 1,
+  })) as { metadata?: Record<string, unknown> } | null;
+  resourcesPageMeta = resourcesPage?.metadata || null;
+  introHeader =
+    (typeof resourcesPageMeta?.intro_header === "string" &&
+      resourcesPageMeta.intro_header.trim()) ||
+    "";
+  introBody =
+    (typeof resourcesPageMeta?.intro_body === "string" &&
+      resourcesPageMeta.intro_body.trim()) ||
+    "";
 
   try {
     const bucketSlug = process.env.COSMIC_BUCKET_SLUG!;
@@ -99,11 +135,12 @@ export default async function ResourcesPage() {
       .props("title,metadata")
       .depth(1);
 
-    if (parentData?.object?.metadata) {
+    if (parentData?.object) {
+      parentSectionTitle = cleanTitle(parentData.object.title || "");
       const metadata = parentData.object.metadata;
-      
-      if (metadata.links && Array.isArray(metadata.links)) {
-        parentLinks = metadata.links.reduce((acc: LinksDict, linkObj: any, index: number) => {
+
+      if (metadata?.links && Array.isArray(metadata.links)) {
+        parentLinks = metadata.links.reduce((acc: LinksDict, linkObj: any, _index: number) => {
           const rawTitle = linkObj.title || '';
           const rawLinkHTML = linkObj.metadata?.link || '';
           
@@ -148,7 +185,7 @@ export default async function ResourcesPage() {
       const linksArray = obj.metadata?.links || [];
       const links: LinksDict = {};
       
-      linksArray.forEach((linkObj: any, index: number) => {
+      linksArray.forEach((linkObj: any, _index: number) => {
         const rawTitle = linkObj.title || '';
         const rawLinkHTML = linkObj.metadata?.link || '';
         
@@ -188,50 +225,61 @@ export default async function ResourcesPage() {
     error = "Unable to load resources at this time.";
   }
 
+  const pageTitle = parsePageTitle(resourcesPageMeta, "Resources");
+
+  const siteSettings = await fetchSiteSettings();
+  const parentGroupTitle =
+    parentSectionTitle ||
+    (typeof resourcesPageMeta?.parent_group_title === "string"
+      ? resourcesPageMeta.parent_group_title.trim()
+      : "") ||
+    "Parent resources";
+
   return (
-    <div className="resources-page">
-      <Masthead
-        showLargeTitle={true}
-        showAtSymbol={false}
-        topRowPillColorClass="bryte-pill-green"
-        titleWords={["Resources"]}
-        decorativePills={[
-          {
-            colorClass: "bryte-pill-maroon",
-            size: "long",
-            row: 0,
-            position: "left",
-          },
-          {
-            colorClass: "bryte-pill-orange",
-            size: "short",
-            row: 0,
-            position: "right",
-          },
-        ]}
-      />
+    <div>
+      <Masthead title={pageTitle} />
+
+      {(introHeader || introBody) && (<Section
+            title={introHeader || "Resources"}
+            content={
+              introBody ? (
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: sanitizeHtml(introBody),
+                  }}
+                />
+              ) : (
+                <p>
+                  Helpful links for families and tutors. Want to become a tutor?{" "}
+                  <Link href="/pages/contact">Join us</Link>.
+                </p>
+              )
+            }
+            sectionBackgroundColor="#fce794"
+            sectionTextColor="#22300d"
+          />)}
 
       <div className="resources-inner">
         {error && <p className="error-message">{error}</p>}
 
         {!error && (
           <>
-            {/* Parent Resources Section */}
             <section className="resources-section">
-              <h2 className="section-heading">For Parents</h2>
+              <h2 className="resources-heading h2-display">For Parents</h2>
               {Object.keys(parentLinks).length > 0 ? (
                 <CollapsibleLinkSection
-                  title="English Language Learning Classes"
+                  title={parentGroupTitle}
                   links={parentLinks}
                 />
               ) : (
-                <p className="no-resources-message">No parent resources available right now.</p>
+                <p className="no-resources-message">
+                  No parent resources available right now.
+                </p>
               )}
             </section>
 
-            {/* Tutor Resources Section */}
             <section className="resources-section">
-              <h2 className="section-heading">For Tutors</h2>
+              <h2 className="resources-heading h2-display">For Tutors</h2>
               {tutorSections.length > 0 ? (
                 tutorSections.map((section) => (
                   <CollapsibleLinkSection
@@ -241,12 +289,19 @@ export default async function ResourcesPage() {
                   />
                 ))
               ) : (
-                <p className="no-resources-message">No tutor resources available right now.</p>
+                <p className="no-resources-message">
+                  No tutor resources available right now.
+                </p>
               )}
+              <p className="page-note">
+                Interested in tutoring?{" "}
+                <Link href="/pages/contact">Become a tutor</Link>.
+              </p>
             </section>
           </>
         )}
       </div>
+      <PageCta settings={siteSettings} />
     </div>
   );
 }

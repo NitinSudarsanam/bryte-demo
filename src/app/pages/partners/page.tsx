@@ -1,194 +1,166 @@
-export const dynamic = 'force-dynamic'
+export const revalidate = 60;
 
+import type { Metadata } from "next";
+import Link from "next/link";
 import Masthead from "@/app/components/masthead/masthead";
 import Slideshow from "@/app/components/slideshow";
 import Section from "@/app/components/section/section";
-import { fetchCosmicObject } from "@/app/lib/cosmic";
+import EmptyState from "@/app/components/empty-state";
+import PageCta from "@/app/components/page-cta";
+import { fetchCosmicObjectOrNull } from "@/app/lib/cosmic";
+import {
+  getSectionImage,
+  mapImagesToSlides,
+  resolveSlideshowImages,
+  type CosmicImage,
+} from "@/app/lib/cosmic-images";
+import { parsePageTitle } from "@/app/lib/cosmic-masthead";
+import { fetchSiteSettings } from "@/app/lib/site-settings";
 import sanitizeHtml from "sanitize-html";
+import "./partners.css";
 
-interface CosmicImage {
-  id: string;
-  slug?: string;
-  title?: string;
-  metadata?: {
-    image?: {
-      imgix_url?: string;
-      url?: string;
+const ACCENTS = ["maroon", "orange", "green"];
+
+export const metadata: Metadata = {
+  title: "Community Partners",
+  description:
+    "Learn about BRYTE's community partners and how we work together.",
+};
+
+export default async function PartnersPage() {
+  type PartnerSection = {
+    id?: string;
+    slug?: string;
+    title?: string;
+    metadata?: {
+      header?: string;
+      body_text?: string;
+      images?: string[] | CosmicImage[];
     };
   };
-}
 
-export default async function UpartnersPage() {
-  // Fetch community partners page data
-  let cosmic;
-  try {
-    cosmic = await fetchCosmicObject({
-      bucketSlug: process.env.COSMIC_BUCKET_SLUG!,
-      readKey: process.env.COSMIC_READ_KEY!,
-      type: "pages",
-      slug: "community-partners",
-      props: "slug,title,metadata,type",
-      depth: 2,
-    });
-  } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Error fetching community partners page:", error);
-    }
-    cosmic = null;
-  }
+  const cosmic = await fetchCosmicObjectOrNull<{
+    metadata?: {
+      sections?: PartnerSection[];
+      images?: CosmicImage[];
+    };
+  }>({
+    type: "pages",
+    slug: "community-partners",
+    props: "slug,title,metadata,type",
+    depth: 2,
+  });
 
-  // Get all sections
+  const partnersSlideshow = await fetchCosmicObjectOrNull<{
+    metadata?: {
+      header?: string;
+      images?: CosmicImage[];
+    };
+  }>({
+    type: "sections",
+    slug: "slideshow",
+    props: "slug,title,metadata,type",
+    depth: 2,
+  });
+
   const sections = cosmic?.metadata?.sections || [];
-  
-  // Get the first section to display above the slideshow
   const firstSection = sections.length > 0 ? sections[0] : null;
-  
-  // Get remaining sections to display after the slideshow
-  const remainingSections = sections.length > 1 ? sections.slice(1) : [];
-  
-  // Find the slideshow section
-  const slideshowSection = sections.find(
-    (section: any) => 
-      section.slug?.toLowerCase().includes("slideshow") || 
-      section.metadata?.header?.toLowerCase().includes("slideshow")
-  );
+  const partners = sections.slice(1).filter((section) => section.metadata?.header);
 
-  // Get page images
-  const pageImages = cosmic?.metadata?.images || [];
+  const pageImages: CosmicImage[] = cosmic?.metadata?.images || [];
+  const pageSlides = mapImagesToSlides(pageImages);
+  const partnersSlides = resolveSlideshowImages(partnersSlideshow, []);
+  const slides = pageSlides.length > 0 ? pageSlides : partnersSlides;
+  const slideshowCaption =
+    partnersSlideshow?.metadata?.header ||
+    sections.find((section) =>
+      section.slug?.toLowerCase().includes("slideshow")
+    )?.metadata?.header ||
+    "";
 
-  // Extract slideshow images
-  const slideshowImages: Array<{ id: string; image: string; caption?: string }> = [];
-  
-  if (pageImages.length > 0) {
-    pageImages.forEach((img: CosmicImage, index: number) => {
-      const imageUrl = img.metadata?.image?.imgix_url || img.metadata?.image?.url || "";
-      if (imageUrl) {
-        slideshowImages.push({
-          id: img.id || `slide-${index}`,
-          image: imageUrl,
-          caption: img.title || "",
-        });
-      }
-    });
-  }
+  const pageTitle = parsePageTitle(cosmic?.metadata as Record<string, unknown> | undefined, "Our Partners");
 
-  // Fallback slides
-  const fallbackSlides = [
-    { id: "1", image: "/slide1.png", caption: "Lorem impsum dolor sit amet" },
-    { id: "2", image: "/slide2.png", caption: "Lorem impsum dolor sit amet" },
-  ];
-
-  const slides = slideshowImages.length > 0 ? slideshowImages : fallbackSlides;
-  const slideshowCaption = slideshowSection?.metadata?.header || "";
-  
-  // Helper function to extract image from section (same logic as home page)
-  const getSectionImage = (section: any) => {
-    if (!section?.metadata?.images) return undefined;
-    const sectionImageIds = section.metadata.images;
-    if (!Array.isArray(sectionImageIds) || sectionImageIds.length === 0) {
-      return undefined;
-    }
-    const firstImageRef = sectionImageIds[0];
-    let imageId: string | undefined;
-    if (typeof firstImageRef === "string") {
-      imageId = firstImageRef;
-    } else if (typeof firstImageRef === "object" && firstImageRef?.id) {
-      imageId = firstImageRef.id;
-    }
-    if (imageId && pageImages.length > 0) {
-      const matchedImage = pageImages.find((img: CosmicImage) => img.id === imageId);
-      if (matchedImage?.metadata?.image) {
-        return {
-          src: matchedImage.metadata.image.imgix_url || matchedImage.metadata.image.url || "",
-          alt: matchedImage.title || section.metadata.header || "",
-        };
-      }
-    }
-    if (typeof firstImageRef === "object" && firstImageRef?.metadata?.image) {
-      return {
-        src: firstImageRef.metadata.image.imgix_url || firstImageRef.metadata.image.url || "",
-        alt: firstImageRef.title || section.metadata.header || "",
-      };
-    }
-    return undefined;
-  };
+  const hasContent = sections.length > 0 || slides.length > 0;
+  const siteSettings = await fetchSiteSettings();
 
   return (
     <div>
-      <Masthead
-        showLargeTitle={true}
-        showAtSymbol={false}
-        topRowPillColorClass="bryte-pill-green"
-        titleWords={["Community", "Partners"]}
-        decorativePills={[
-          {
-            colorClass: "bryte-pill-maroon",
-            size: "short",
-            row: 0,
-            position: "left",
-          },
-          {
-            colorClass: "bryte-pill-orange",
-            size: "medium",
-            row: 1,
-            position: "right",
-          },
-        ]}
-      />
-      {/* First section above slideshow */}
-      {firstSection?.metadata && (
-        <div style={{ marginTop: "60px" }}>
-          <Section
-            title={firstSection.metadata.header || firstSection.title || "OUR PARTNERS"}
-            content={
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: sanitizeHtml(firstSection.metadata.body_text || ""),
-                }}
-              />
-            }
-            image={getSectionImage(firstSection)}
-            imagePosition="right"
-            sectionBackgroundColor="#fce794"
-            sectionTextColor="#22300d"
-            className="whats-bryte-section"
-          />
-        </div>
-      )}
-      <Slideshow slides={slides} />
-      {slideshowCaption && (
-        <div style={{ 
-          textAlign: "center", 
-          padding: "20px", 
-          fontSize: "18px", 
-          fontWeight: "500",
-          color: "var(--foreground)"
-        }}>
-          {slideshowCaption}
-        </div>
-      )}
-      {/* Remaining sections after slideshow */}
-      {remainingSections.map((section: any, index: number) => (
-        section?.metadata && (
-          <div key={section.id || `section-${index}`} style={{ marginTop: "60px" }}>
-            <Section
-              title={section.metadata.header || section.title || `SECTION ${index + 2}`}
-              content={
-                <div
-                  dangerouslySetInnerHTML={{
-                    __html: sanitizeHtml(section.metadata.body_text || ""),
-                  }}
-                />
-              }
-              image={getSectionImage(section)}
-              imagePosition={index % 2 === 0 ? "right" : "left"}
-              sectionBackgroundColor={index % 2 === 0 ? "var(--darkgreen)" : "#fce794"}
-              sectionTextColor={index % 2 === 0 ? "#fefae1" : "#22300d"}
-              className="whats-bryte-section"
+      <Masthead title={pageTitle} />
+      {firstSection?.metadata?.header && (
+        <Section
+          title={firstSection.metadata.header}
+          content={
+            <div
+              dangerouslySetInnerHTML={{
+                __html: sanitizeHtml(firstSection.metadata.body_text || ""),
+              }}
             />
-          </div>
-        )
-      ))}
+          }
+          image={getSectionImage(firstSection, pageImages)}
+          imagePosition="right"
+          sectionBackgroundColor="var(--butter)"
+          sectionTextColor="var(--darkgreen)"
+        />
+      )}
+
+      {partners.length > 0 && (
+        <section className="partners" aria-labelledby="partners-heading">
+          <h2 id="partners-heading" className="page-heading h2-display">
+            Our partners
+          </h2>
+          <ul className="partners-grid">
+            {partners.map((partner, index) => {
+              const image = getSectionImage(partner, pageImages);
+              return (
+                <li
+                  key={partner.id || partner.slug || index}
+                  className={[
+                    "partner-card",
+                    `partner-card--${ACCENTS[index % ACCENTS.length]}`,
+                    image ? "partner-card--featured" : "",
+                  ].join(" ")}
+                >
+                  {image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={image.src} alt={image.alt} className="partner-card__image" />
+                  )}
+                  <div className="partner-card__body">
+                    <span className="partner-card__accent" aria-hidden />
+                    <h3 className="partner-card__name">{partner.metadata?.header}</h3>
+                    <div
+                      className="partner-card__text prose"
+                      dangerouslySetInnerHTML={{
+                        __html: sanitizeHtml(partner.metadata?.body_text || ""),
+                      }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {slideshowCaption && slides.length > 0 && (
+        <h2 className="page-heading h2-display">{slideshowCaption}</h2>
+      )}
+      {slides.length > 0 && <Slideshow slides={slides} />}
+
+      {!hasContent && (
+        <EmptyState
+          title="Partners content updating"
+          message="We're refreshing partner information. Interested in partnering with BRYTE?"
+          ctaHref="/pages/contact"
+          ctaLabel="Get in touch"
+        />
+      )}
+      {hasContent && (
+        <p className="page-note">
+          Interested in becoming a partner?{" "}
+          <Link href="/pages/contact">Contact us</Link>.
+        </p>
+      )}
+      <PageCta settings={siteSettings} />
     </div>
   );
 }

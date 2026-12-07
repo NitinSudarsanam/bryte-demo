@@ -5,14 +5,13 @@
   gap: 0.5rem;
   text-decoration: none;
   color: var(--nav-text, #fefae1);
-  font-family: var(--font-league-spartan), Arial, sans-serif;
   font-weight: 700;
   font-size: 2rem;
   outline: none;
 }
 
 .MobileNavBarBrand:focus {
-  box-shadow: 0 0 0 2px var(--violet-7);
+  box-shadow: 0 0 0 2px var(--butter);
   border-radius: 4px;
 }
 
@@ -34,14 +33,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: var(--nav-bg, #6e7e4a);
+  background-color: var(--nav-bg, #22300d);
   padding: 8px 20px;
   padding-top: max(8px, env(safe-area-inset-top));
   padding-left: max(20px, env(safe-area-inset-left));
   padding-right: max(20px, env(safe-area-inset-right));
   min-height: 56px;
   box-sizing: border-box;
-  box-shadow: 0 2px 10px var(--black-a7);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 }
 
 .MobileNavBarLogo {
@@ -51,7 +50,7 @@
 }
 
 .MobileNavBarLogo:focus {
-  box-shadow: 0 0 0 2px var(--violet-7);
+  box-shadow: 0 0 0 2px var(--butter);
   border-radius: 4px;
 }
 
@@ -72,7 +71,7 @@
 }
 
 .MobileNavTrigger:focus {
-  box-shadow: 0 0 0 2px var(--violet-7);
+  box-shadow: 0 0 0 2px var(--butter);
 }
 
 /* Overlay */
@@ -127,16 +126,17 @@
   bottom: 0;
   width: var(--nav-drawer-width, 280px);
   max-width: 85vw;
-  background-color: var(--nav-bg, #6e7e4a);
+  background-color: var(--nav-bg, #22300d);
   box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
   z-index: 101;
   padding-top: env(safe-area-inset-top);
-  padding-right: env(safe-area-inset-right);
-  padding-left: 20px;
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-left: 12px;
   box-sizing: border-box;
   outline: none;
   transform: translateX(100%);
   animation: MobileNavDrawerIn var(--nav-transition-duration) var(--nav-transition-easing) forwards;
+  overflow-x: hidden;
 }
 
 .MobileNavDrawer[data-state="closed"] {
@@ -206,7 +206,7 @@
 }
 
 .MobileNavClose:focus {
-  box-shadow: 0 0 0 2px var(--violet-7);
+  box-shadow: 0 0 0 2px var(--butter);
 }
 
 .MobileNavDrawerNav {

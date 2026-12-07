@@ -1,171 +1,95 @@
-button,
-p {
-  all: unset;
+.SiteHeader {
+  background-color: var(--nav-bg);
+  color: var(--nav-text);
 }
 
-.NavigationMenuRoot {
-  width: 100vw;
-  position: relative;
-  display: flex;
-  justify-content: center;
-  z-index: 1;
-  margin-left: calc(-50vw + 50%);
-  margin-right: calc(-50vw + 50%);
+.SiteHeader__inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 32px;
+  max-width: calc(var(--content-max) + 4rem);
+  height: var(--nav-height);
+  margin: 0 auto;
+  padding: 0 2rem;
 }
 
-.NavigationMenuList {
+.SiteHeader__brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--nav-text);
+  text-decoration: none;
+}
+
+.SiteHeader__wordmark {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.SiteHeader__links {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background-color: var(--nav-bg, #6e7e4a);
-  padding: 8px 20px;
-  width: 100vw;
-  box-sizing: border-box;
-  border-radius: 6px;
-  list-style: none;
-  box-shadow: 0 2px 10px var(--black-a7);
+  gap: 32px;
   margin: 0;
-  gap: 0.5vw;
+  padding: 0;
+  list-style: none;
 }
 
-.JoinUsButton {
-  background-color: var(--nav-cta-bg, #fce794);
-  color: var(--nav-cta-text, #6e7e4a);
-  font-weight: bold;
-  padding: 8px 3.5vw;
-  outline: none;
-  user-select: none;
+.SiteHeader__link {
+  display: block;
+  padding: 8px 0;
+  color: var(--nav-text);
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1;
-  border-radius: 20px;
-  font-size: 17px;
-  font-family: var(--font-league-spartan);
-}
-
-.JoinUsButton:hover {
-  background-color: var(--nav-cta-hover, #e4ce79);
-}
-
-.NavigationMenuTrigger,
-.NavigationMenuLink {
-  padding: 6px 0.8vw;
-  outline: none;
-  user-select: none;
-  font-weight: 500;
-  line-height: 1;
-  border-radius: 4px;
-  font-size: 17px;
-  color: var(--nav-text, #fefae1);
-  font-family: var(--font-league-spartan);
+  text-decoration: none;
   white-space: nowrap;
 }
 
-.NavigationMenuTrigger:focus,
-.NavigationMenuLink:focus {
-  box-shadow: 0 0 0 2px var(--violet-7);
+.SiteHeader__link:hover {
+  color: var(--butter);
 }
 
-.NavigationMenuTrigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px;
+.SiteHeader__link[aria-current="page"] {
+  color: var(--butter);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
 }
 
-.NavigationMenuLink {
-  display: flex;
+.SiteHeader__cta {
+  justify-self: end;
+  display: inline-flex;
   align-items: center;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background-color: var(--butter);
+  color: var(--darkgreen);
+  font-size: 1rem;
+  font-weight: 700;
   text-decoration: none;
-  font-size: 15px;
-  line-height: 1;
+  white-space: nowrap;
 }
 
-.LogoLink {
-  padding: 8px 1vw 8px 2vw;
-  margin-right: 1vw;
+.SiteHeader__cta:hover,
+.SiteHeader__cta[aria-current="page"] {
+  background-color: var(--cream);
 }
 
-.NavigationMenuContent {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  animation-duration: 250ms;
-  animation-timing-function: ease;
+.SiteHeader__brand:focus-visible,
+.SiteHeader__link:focus-visible,
+.SiteHeader__cta:focus-visible {
+  outline: 2px solid var(--butter);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
-.NavigationMenuContent[data-motion="from-start"] {
-  animation-name: enterFromLeft;
-}
-
-.NavigationMenuContent[data-motion="from-end"] {
-  animation-name: enterFromRight;
-}
-
-.NavigationMenuContent[data-motion="to-start"] {
-  animation-name: exitToLeft;
-}
-
-.NavigationMenuContent[data-motion="to-end"] {
-  animation-name: exitToRight;
-}
-
-@media only screen and (min-width: 600px) {
-  .NavigationMenuContent {
-    width: auto;
-  }
-}
-
-.NavigationMenuIndicator {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 10px;
-  top: 100%;
-  overflow: hidden;
-  z-index: 1;
-  transition: width, transform 250ms ease;
-}
-
-.NavigationMenuIndicator[data-state="visible"] {
-  animation: fadeIn 200ms ease;
-}
-
-.NavigationMenuIndicator[data-state="hidden"] {
-  animation: fadeOut 200ms ease;
-}
-
-.NavigationMenuViewport {
-  position: relative;
-  transform-origin: top center;
-  margin-top: 10px;
-  width: var(--radix-navigation-menu-viewport-width);
-  height: var(--radix-navigation-menu-viewport-height);
-  background-color: white;
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px,
-    hsl(206 22% 7% / 20%) 0px 10px 20px -15px;
-  height: var(--radix-navigation-menu-viewport-height);
-  transition: width, height, 300ms ease;
-}
-
-.NavigationMenuViewport[data-state="open"] {
-  animation: scaleIn 200ms ease;
-}
-
-.NavigationMenuViewport[data-state="closed"] {
-  animation: scaleOut 200ms ease;
-}
-
-@media only screen and (min-width: 600px) {
-  .NavigationMenuViewport {
-    width: var(--radix-navigation-menu-viewport-width);
-  }
-}
-
-@media (max-width: 768px) {
-  .NavigationMenuRoot {
-    display: none;
+@media (max-width: 1180px) {
+  .SiteHeader__links {
+    gap: 24px;
   }
 }

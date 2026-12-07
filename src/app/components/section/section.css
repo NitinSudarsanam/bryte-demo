@@ -1,47 +1,32 @@
-/* Base section styles */
 .section {
   display: flex;
   align-items: center;
-  gap: 2rem;
-  padding: 3rem;
-  border-radius: 2rem;
-  background-color: #22300d;
-  color: #fff;
-  max-width: 1200px;
-  margin: 30px auto;
-  font-family: var(--font-league-spartan), sans-serif;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  width: 100%;
+  max-width: var(--content-max, 1100px);
+  margin: var(--space-block) auto;
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background-color: var(--darkgreen);
+  color: var(--cream);
 }
 
-/* Text content section */
 .section__text-content {
   flex: 1;
   min-width: 0;
 }
 
-.section__title {
-  font-size: 3rem;
-  font-weight: 800;
-  margin: 0 0 1.5rem 0;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: inherit;
+.section:not(.section--with-image) .section__body {
+  max-width: var(--measure);
 }
 
-.section__body {
-  font-size: 1.125rem;
-  line-height: 1.7;
-  opacity: 0.95;
-  color: inherit;
-}
-
-/* Image container */
 .section__image-container {
-  flex-shrink: 0;
-  width: 320px;
-  height: 320px;
-  border-radius: 1.5rem;
-  overflow: hidden;
   position: relative;
+  flex-shrink: 0;
+  width: clamp(260px, 30vw, 340px);
+  aspect-ratio: 1;
+  border-radius: var(--radius-item);
+  overflow: hidden;
 }
 
 .section__image {
@@ -50,72 +35,18 @@
   object-fit: cover;
 }
 
-/* Starburst overlay for What's BRYTE section style */
-.whats-bryte-section .section__image-container::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 80px;
-  height: 80px;
-  background-image: url("/masthead-star.svg");
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: bottom right;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Image position variants */
 .section--image-left {
   flex-direction: row-reverse;
 }
 
-.section--image-right {
-  flex-direction: row;
-}
-
-/* Without image - full width text */
-.section:not(.section--with-image) .section__text-content {
-  max-width: 100%;
-}
-
-/* Responsive design */
 @media (max-width: 768px) {
   .section {
-    flex-direction: column !important;
-    padding: 1.5rem 1rem;
-    gap: 1.25rem;
-    margin-left: 0;
-    margin-right: 0;
-    margin-top: 1rem;
-    margin-bottom: 1rem;
-    border-radius: 1.25rem;
-  }
-
-  .section__title {
-    font-size: clamp(1.5rem, 6vw, 2rem);
-    line-height: 1.2;
-  }
-
-  .section__body {
-    font-size: 1rem;
+    flex-direction: column-reverse !important;
+    align-items: stretch;
   }
 
   .section__image-container {
     width: 100%;
-    max-width: 100%;
-    height: 240px;
-  }
-}
-
-@media (max-width: 480px) {
-  .section {
-    padding: 1rem 0.75rem;
-    gap: 1rem;
-  }
-
-  .section__title {
-    font-size: 1.35rem;
+    aspect-ratio: 4 / 3;
   }
 }

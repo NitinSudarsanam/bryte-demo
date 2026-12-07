@@ -1,0 +1,120 @@
+.site-footer {
+  margin-top: var(--space-block);
+  background-color: var(--ink);
+  color: var(--cream);
+}
+
+.site-footer__inner {
+  max-width: calc(var(--content-max) + 4rem);
+  margin: 0 auto;
+  padding: 64px 2rem 0;
+}
+
+.site-footer__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 48px;
+  padding-bottom: 48px;
+}
+
+.site-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cream);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.site-footer__blurb {
+  margin: 16px 0 0;
+  max-width: 32ch;
+  color: rgba(254, 250, 225, 0.75);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.site-footer__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+}
+
+.site-footer__heading {
+  margin: 0 0 16px;
+  color: var(--butter);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.site-footer__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__list a {
+  color: rgba(254, 250, 225, 0.8);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.site-footer__list a:hover {
+  color: var(--cream);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 24px 0;
+  border-top: 1px solid rgba(254, 250, 225, 0.15);
+  color: rgba(254, 250, 225, 0.6);
+  font-size: 0.875rem;
+}
+
+.site-footer__bottom p {
+  margin: 0;
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--butter);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+@media (max-width: 900px) {
+  .site-footer__top {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-footer__inner {
+    padding: 48px 1rem 0;
+  }
+
+  .site-footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  .site-footer__cols > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer__bottom {
+    flex-direction: column;
+  }
+}

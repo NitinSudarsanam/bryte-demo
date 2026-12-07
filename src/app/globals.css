@@ -1,32 +1,53 @@
 /* League Spartan loaded via next/font in layout.tsx (--font-league-spartan) */
 @import "tailwindcss";
-@import "@radix-ui/colors/black-alpha.css";
-@import "@radix-ui/colors/indigo.css";
-@import "@radix-ui/colors/mauve.css";
-@import "@radix-ui/colors/purple.css";
-@import "@radix-ui/colors/violet.css";
-
 :root {
   --background: #fefae1;
   --foreground: #171717;
   --darkgreen: #22300d;
   /* Navigation (desktop + mobile) */
-  --breakpoint-mobile: 768px;
-  --nav-bg: #6e7e4a;
+  --breakpoint-mobile: 1023px;
+  --ink: #202b12;
+  --nav-bg: var(--ink);
+  --nav-height: 72px;
   --nav-text: #fefae1;
   --nav-cta-bg: #fce794;
-  --nav-cta-text: #6e7e4a;
+  --nav-cta-text: var(--darkgreen);
   --nav-cta-hover: #e4ce79;
   --nav-drawer-width: 280px;
   --nav-transition-duration: 300ms;
   --nav-transition-easing: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Brand palette */
+  --cream: #fefae1;
+  --butter: #fce794;
+  --maroon: #964238;
+  --orange: #d9813a;
+
+  /* Type scale */
+  --font-body: var(--font-league-spartan), Arial, Helvetica, sans-serif;
+  --fs-h1: clamp(2rem, 5vw, 3.5rem);
+  --fs-h2: clamp(1.6rem, 2.6vw, 2.25rem);
+  --fs-h3: clamp(1.25rem, 2vw, 1.75rem);
+  --fs-lead: clamp(1.05rem, 1.4vw, 1.25rem);
+  --fs-body: clamp(1.0625rem, 1.4vw, 1.25rem);
+  --fs-small: 0.95rem;
+  --lh-body: 1.65;
+
+  /* Layout */
+  --content-max: 1100px;
+  --measure: 82ch;
+  --radius-card: 28px;
+  --radius-item: 22px;
+  --card-pad: clamp(1.5rem, 4vw, 3rem);
+  --space-block: clamp(2rem, 4vw, 3.5rem);
+  --space-section: var(--space-block);
+  --space-stack: 12px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-league-spartan);
 }
 
 /* Removed dark mode to maintain consistent cream background */
@@ -47,27 +68,32 @@ html, body {
 }
 
 main {
+  --page-gutter: 1rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  padding-left: 1rem;
-  padding-right: 1rem;
+  padding-left: var(--page-gutter);
+  padding-right: var(--page-gutter);
   padding-top: 0;
   padding-bottom: 1.5rem;
 }
 
+@media (max-width: 1023px) {
+  :root {
+    --nav-height: 56px;
+  }
+}
+
 @media (min-width: 600px) {
   main {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    --page-gutter: 1.5rem;
   }
 }
 
 @media (min-width: 1024px) {
   main {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    --page-gutter: 2rem;
   }
 }
 
@@ -79,53 +105,99 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-league-spartan), Arial, Helvetica, sans-serif;
+  font-size: var(--fs-body);
 }
 
-/* reset */
-
-.List {
-  display: grid;
-  padding: 22px;
-  margin: 0;
-  column-gap: 10px;
-  list-style: none;
-}
-@media only screen and (min-width: 600px) {
-  .List.one {
-    width: 500px;
-    grid-template-columns: 0.75fr 1fr;
-  }
-  .List.two {
-    width: 600px;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(3, 1fr);
-  }
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }
 
-.ListItemLink {
-  display: block;
-  outline: none;
-  text-decoration: none;
-  user-select: none;
-  padding: 12px;
-  border-radius: 6px;
-  font-size: 15px;
-  line-height: 1;
+/* Shared heading style for card titles and page group headings */
+.h2-display {
+  margin: 0 0 1.25rem;
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: inherit;
 }
 
-.ListItemLink:hover {
-  background-color: var(--mauve-3);
+/* Rich text coming from Cosmic (Tailwind preflight strips these defaults) */
+.prose {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
 }
 
-.ListItemHeading {
-  font-weight: 500;
-  line-height: 1.2;
-  margin-bottom: 5px;
-  color: var(--violet-12);
+.prose :where(p, ul, ol, h3, h4, blockquote, figure)
+  + :where(p, ul, ol, h3, h4, blockquote, figure) {
+  margin-top: 0.9em;
 }
 
-.ListItemText {
-  color: var(--mauve-11);
-  line-height: 1.4;
-  font-weight: initial;
+.prose a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  opacity: 0.8;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose h3,
+.prose h4 {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.prose strong,
+.prose b {
+  font-weight: 700;
+}
+
+/* Standalone heading introducing the next block */
+.page-heading {
+  max-width: var(--content-max);
+  margin: var(--space-block) auto calc(var(--space-block) * -0.5);
+  text-align: center;
+  color: var(--darkgreen);
+}
+
+/* Small centered note between blocks */
+.page-note {
+  max-width: var(--content-max);
+  margin: var(--space-block) auto 0;
+  text-align: center;
+  font-size: var(--fs-lead);
+  color: var(--darkgreen);
+}
+
+.page-note a {
+  color: var(--maroon);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

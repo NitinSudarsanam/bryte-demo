@@ -16,9 +16,7 @@ Official website for BRYTE (Brown Refugee Youth Tutoring & Enrichment) - a stude
 ### Prerequisites
 
 - Node.js 18+ installed
-- A Cosmic CMS account with two buckets:
-  - Main content bucket (pages, sections, FAQs, resources)
-  - Posts bucket (blog posts)
+- A Cosmic CMS account with a main content bucket (pages, sections, FAQs, resources, images)
 
 ### Installation
 
@@ -33,15 +31,16 @@ cd project-bryte
 npm install
 ```
 
-3. Create a `.env.local` file in the root directory with your Cosmic CMS credentials:
+3. Copy `.env.example` to `.env.local` and fill in your credentials:
+```bash
+cp .env.example .env.local
+```
+
 ```env
-# Main content bucket (server-side)
 COSMIC_BUCKET_SLUG="your-main-bucket-slug"
 COSMIC_READ_KEY="your-main-read-key"
-
-# Posts bucket (client-side)
-NEXT_PUBLIC_COSMIC_BUCKET_SLUG="your-posts-bucket-slug"
-NEXT_PUBLIC_COSMIC_READ_KEY="your-posts-read-key"
+EMAIL_USER="your-email@gmail.com"
+EMAIL_PASS="your-app-password"
 ```
 
 4. Run the development server:
@@ -56,79 +55,110 @@ npm run dev
 ```
 src/app/
 ├── components/         # Reusable UI components
-│   ├── accordion/     # FAQ accordion component
-│   ├── header/        # Navigation header
+│   ├── accordion/     # FAQ / Events accordion
+│   ├── empty-state/   # Empty Cosmic content message
+│   ├── footer/        # Site footer
+│   ├── header/        # Desktop navigation
 │   ├── masthead/      # Page hero section
+│   ├── page-cta/      # End-of-page Join/Calendar/Donate band
 │   ├── section/       # Content section component
 │   └── slideshow/     # Image slideshow
 ├── pages/             # Route pages
-│   ├── about/        # About Us page
-│   ├── calendar/     # Calendar page
-│   ├── contact/      # Contact/Join Us page
-│   ├── faqs/         # FAQ page
-│   ├── media/        # Media page
-│   ├── partners/     # Community Partners page
-│   ├── posts/        # Blog posts listing
-│   └── resources/    # Resources page
-├── post/[slug]/       # Individual blog post page
-├── lib/               # Utility functions
-│   └── cosmic.ts     # Cosmic CMS client
-└── globals.css        # Global styles
+├── lib/
+│   ├── cosmic.ts
+│   ├── cosmic-images.ts
+│   ├── cosmic-masthead.ts
+│   └── site-settings.ts
+└── globals.css
 ```
-
-## Key Features
-
-- **Dynamic Content Management:** All content (pages, sections, FAQs, resources, blog posts) is managed through Cosmic CMS, enabling non-technical team members to update the website without code changes
-- **Responsive Design:** Mobile-first approach with responsive layouts across all devices
-- **Smooth Animations:** Radix UI accordions with custom slide-down/slide-up animations for FAQs and resources
-- **Blog System:** Full-featured blog with categories, filtering, search functionality, and individual post pages
-- **Google Calendar Integration:** Embedded Google Calendar on the calendar page for event management
-- **Resource Hub:** Organized resources for parents and tutors with collapsible sections
-- **Image Slideshow:** Interactive slideshow component with smooth transitions and rounded images on the Partners page
-- **Server-Side Rendering:** Next.js App Router with server components for optimal performance and SEO
 
 ## Site Navigation
 
-The website is organized with the following main pages accessible from the navigation header:
+Desktop and mobile share one nav list (`NAV_ITEMS`): Home, About Us, FAQ, Resources, Calendar, Our Partners, Events, Join Us!
 
-### Public Pages
-- **Home (`/`)** - Landing page with mission statement, statistics, and key sections
-- **About (`/pages/about`)** - Organization information with expandable sections:
-  - Our Mission
-  - Our Values
-  - Our Team
-  - Community subsections
-- **Calendar (`/pages/calendar`)** - Embedded Google Calendar showing upcoming events
-- **FAQ (`/pages/faqs`)** - Frequently asked questions in accordion format
-- **Media (`/pages/media`)** - Media coverage and press
-- **Partners (`/pages/partners`)** - Community partners with image slideshow
-- **Resources (`/pages/resources`)** - Combined parent and tutor resources with collapsible sections
-- **Posts (`/pages/posts`)** - Blog listing page with search, category filtering, and pagination
-- **Individual Post (`/post/[slug]`)** - Dynamic route for individual blog post pages
-- **Contact (`/pages/contact`)** - Contact form and information for joining BRYTE
+## Editing content in Cosmic
 
-### Content Management with Cosmic CMS
+Cosmic is the source of truth for marketing copy and photos. Page chrome (nav routes) stays in code. Masthead title words keep code defaults until you set Cosmic fields; body sections omit when empty.
 
-All dynamic content is stored in Cosmic CMS buckets:
+Updates usually appear within about a minute (`revalidate = 60`).
 
-#### Main Bucket (`COSMIC_BUCKET_SLUG`)
-Contains:
-- **Pages** - Home page, About page, FAQ page content
-- **Sections** - Reusable content blocks (What's BRYTE, Why BRYTE, etc.)
-- **FAQs** - Frequently asked question items
-- **Resources** - Parent resources and tutor resources
-- **Images** - Slideshow images and section images
+### Site settings (footer, donate, CTAs)
 
-#### Posts Bucket (`NEXT_PUBLIC_COSMIC_BUCKET_SLUG`)
-Contains:
-- **Posts** - Individual blog posts with metadata, featured images, categories, and authors
-- **Categories** - Blog post categories for filtering
-- **Authors** - Author profiles with bios and photos
+Create a **pages** object with slug **`site-settings`**. Suggested metadata:
 
-The Cosmic CMS integration uses:
-- Server-side fetching for most pages (via `fetchCosmicObject` and `fetchCosmicObjects` in `lib/cosmic.ts`)
-- Client-side fetching for the posts page (using `NEXT_PUBLIC_*` environment variables)
-- Depth parameter for nested relationships (e.g., posts with authors and categories)
+| Field | Purpose |
+|-------|---------|
+| `org_name` | Footer org name |
+| `footer_blurb` | Short footer text |
+| `contact_email` | Footer + FAQ mailto + Contact fallback |
+| `donate_url` | Donate button URL |
+| `donate_title` / `donate_subtitle` / `donate_button_label` | Donate card copy (Contact page; overridable on `contact`) |
+| `social_links` | Repeatable `{ label, url }` |
+| `cta_join_label` / `cta_calendar_label` / `cta_donate_label` | End-of-page CTA band labels |
+
+### Home page (`pages` / `home-page`)
+
+Masthead metadata (optional overrides):
+
+- `masthead_subtitle` — orange pill under the wordmark
+- `animated_words` — repeatable or comma-separated (e.g. child, family, care)
+- `show_at_symbol`, `show_whole_section` — booleans
+- `top_pill_color` — `maroon` / `green` / `orange`
+- `seo_title`, `seo_description` — optional SEO overrides
+
+Body sections on the home page:
+
+- Prefer slug **`whats-bryte`** (also matches headers/slugs containing “what”)
+- Prefer slug **`home-why-bryte`**
+- Optional per section: `background_color`, `text_color`, `image_position` (`left`/`right`)
+
+Also:
+
+- **`home-stats`** section — stats array or `170+ … & 3,497 …` body text
+- **`home-slideshow`** section — images; image **title** = caption
+
+### Per-page mastheads
+
+On each page object (`about-us`, `faqs` or legacy `faq-partners`, `community-partners`, `events`, `resources`, `calendar`, `contact`), you can set:
+
+- `title_words` — space-separated or list (e.g. `Community Partners`)
+- `top_pill_color`
+- `decorative_pills` — repeatable `{ color, size, row, position }`
+
+### Contact (`pages` / `contact`)
+
+- Masthead fields above
+- `form_title`, `form_subtitle`
+- Optional donate overrides: `donate_url`, `donate_title`, `donate_subtitle`, `donate_button_label` (else site-settings)
+
+### FAQ
+
+Prefer renaming the FAQ page slug to **`faqs`**. The site tries `faqs` first, then legacy `faq-partners`.
+
+### Resources (`pages` / `resources`)
+
+- `intro_header`, `intro_body` — intro band above links
+- Parent accordion title comes from the Cosmic **`resources-for-parents`** section **title**
+
+### Calendar
+
+- Optional **pages** / `calendar` for masthead
+- **sections** / `calendar-section` — `header` + `body_text` render **above** the Google Calendar embed
+
+### Partners slideshow
+
+1. Open **community-partners**.
+2. Add images to the page **images** field; set each image **title** as the caption.
+
+### Events
+
+1. Create **pages** / `events`.
+2. Attach sections (Science & Career Day, Annual Ice Skating, Movie Night, BRYTE Graduation, New Tutor and Returning Tutor Training).
+3. Use `header` + `body_text` (+ optional images).
+
+### About “Why BRYTE”
+
+Create or attach section slug **`about-us-why-bryte`**. It renders as a full section below the accordion (not inside it).
 
 ## Design System
 
@@ -140,8 +170,8 @@ The Cosmic CMS integration uses:
 - `#6e7e4a` - Olive Green (borders)
 
 ### Typography
-- Primary Font: League Spartan (Google Fonts)
-- Font weights: 400 (regular), 700 (bold)
+- Primary Font: League Spartan
+- Font weights: variable (loaded via next/font)
 
 ## Deployment
 
@@ -150,16 +180,31 @@ The Cosmic CMS integration uses:
 1. Push your code to GitHub
 2. Visit [vercel.com](https://vercel.com) and sign in with GitHub
 3. Import your repository
-4. Add environment variables from `.env.local`
-5. Deploy!
+4. Add environment variables from `.env.example` / `.env.local`
+5. Deploy a **preview** first, then promote to production
 
 ### Environment Variables for Production
 
-Make sure to add all four environment variables in your hosting platform:
 - `COSMIC_BUCKET_SLUG`
 - `COSMIC_READ_KEY`
-- `NEXT_PUBLIC_COSMIC_BUCKET_SLUG`
-- `NEXT_PUBLIC_COSMIC_READ_KEY`
+- `EMAIL_USER`
+- `EMAIL_PASS`
+- `NEXT_PUBLIC_SITE_URL` (optional; used by sitemap/robots)
+
+### Notes
+
+- Pages use ISR (`revalidate = 60`) so Cosmic updates appear within about a minute without a full redeploy.
+- The contact form rate limit is in-memory and is best-effort on serverless hosts (each instance has its own counter).
+- A git tag `posts-archive` marks the last revision that included the old Posts/blog feature.
+
+## Scripts
+
+```bash
+npm run dev      # Development server (Turbopack)
+npm run build    # Production build
+npm run start    # Start production server
+npm run lint     # ESLint
+```
 
 ## Learn More
 

@@ -1,9 +1,16 @@
-/* Desktop: show at >= 769px */
+.NavigationDesktop,
+.NavigationMobile {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+/* Desktop: show at >= 1024px */
 .NavigationDesktop {
   display: none;
 }
 
-@media (min-width: 769px) {
+@media (min-width: 1024px) {
   .NavigationDesktop {
     display: block;
   }
@@ -13,12 +20,12 @@
   }
 }
 
-/* Mobile: show at <= 768px */
+/* Mobile / tablet: show at <= 1023px */
 .NavigationMobile {
   display: block;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   .NavigationDesktop {
     display: none !important;
   }

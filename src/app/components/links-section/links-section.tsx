@@ -47,7 +47,7 @@ const CollapsibleLinkSection: React.FC<CollapsibleLinkSectionProps> = ({
       >
         <Accordion.Header className="cls__header">
           <Accordion.Trigger className="cls__trigger">
-            <h2 className="cls__title">{title}</h2>
+            <span className="cls__title">{title}</span>
             <TriangleDownIcon className="cls__icon" aria-hidden />
           </Accordion.Trigger>
         </Accordion.Header>
