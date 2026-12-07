@@ -19,8 +19,8 @@
   align-items: center;
   height: 40px;
   padding: 0 18px;
-  border: 2px solid var(--darkgreen);
   border-radius: 999px;
+  background-color: var(--butter);
   color: var(--darkgreen);
   font-size: 1rem;
   font-weight: 600;
