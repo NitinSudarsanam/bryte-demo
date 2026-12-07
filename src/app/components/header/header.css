@@ -24,7 +24,7 @@
 }
 
 .SiteHeader__wordmark {
-  font-size: 1.5rem;
+  font-size: 1.625rem;
   font-weight: 800;
   line-height: 1;
 }
@@ -42,7 +42,7 @@
   display: block;
   padding: 8px 0;
   color: var(--nav-text);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
@@ -64,12 +64,12 @@
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding: 0 24px;
+  height: 44px;
+  padding: 0 26px;
   border-radius: 999px;
   background-color: var(--butter);
   color: var(--darkgreen);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
