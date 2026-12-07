@@ -93,6 +93,7 @@
   }
 
   .partner-card__image {
+    height: auto;
     min-height: 0;
     aspect-ratio: 4 / 3;
   }
