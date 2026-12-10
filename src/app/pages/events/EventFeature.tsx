@@ -1,5 +1,4 @@
-import Link from "next/link";
-import type { ResolvedImage } from "@/app/lib/cosmic-images";
+import { optimizeImgix, type ResolvedImage } from "@/app/lib/cosmic-images";
 
 export type EventFeatureProps = {
   id: string;
@@ -11,8 +10,10 @@ export type EventFeatureProps = {
 
 function sized(src: string, width: number) {
   if (!src.includes("imgix")) return src;
-  const joiner = src.includes("?") ? "&" : "?";
-  return `${src}${joiner}auto=format,compress&fit=crop&w=${width}`;
+  const url = new URL(optimizeImgix(src));
+  url.searchParams.set("fit", "crop");
+  url.searchParams.set("w", String(width));
+  return url.toString();
 }
 
 export default function EventFeature({
@@ -66,9 +67,6 @@ export default function EventFeature({
           className="event-feature__text prose"
           dangerouslySetInnerHTML={{ __html: bodyHtml }}
         />
-        <Link href="/pages/calendar" className="event-feature__link">
-          Check the calendar for dates
-        </Link>
       </div>
     </article>
   );

@@ -68,16 +68,12 @@ export default async function Page() {
     }
   }
 
-  const [whatsBryteSection, whyBryteSection] = await Promise.all(
-    ["about-us-why-bryte", "home-why-bryte"].map((slug) =>
-      fetchCosmicObjectOrNull({
-        type: "sections",
-        slug,
-        props: "slug,title,metadata,type",
-        depth: 1,
-      })
-    )
-  );
+  const whyBryteSection = await fetchCosmicObjectOrNull({
+    type: "sections",
+    slug: "home-why-bryte",
+    props: "slug,title,metadata,type",
+    depth: 1,
+  });
 
   const enhancedTeamSection = teamSection
     ? {
@@ -94,7 +90,7 @@ export default async function Page() {
   return (
     <AboutPage
       cosmic={cosmic as never}
-      introSections={[whatsBryteSection, whyBryteSection].filter(Boolean) as never}
+      whyBryteSection={whyBryteSection as never}
       teamSection={enhancedTeamSection as never}
       siteSettings={siteSettings}
     />

@@ -21,10 +21,23 @@ export interface SlideshowSlide {
   caption?: string;
 }
 
+/**
+ * `auto=format` makes imgix convert uploads browsers can't display
+ * (e.g. iPhone HEIC) to WebP/JPEG.
+ */
+export function optimizeImgix(src: string, width = 1600): string {
+  if (!src.includes("imgix")) return src;
+  const url = new URL(src);
+  url.searchParams.set("auto", "format,compress");
+  if (!url.searchParams.has("w")) url.searchParams.set("w", String(width));
+  return url.toString();
+}
+
 /** Resolve a Cosmic image object's URL. */
 export function getImageUrl(img: CosmicImage | undefined | null): string {
-  if (!img?.metadata?.image) return "";
-  return img.metadata.image.imgix_url || img.metadata.image.url || "";
+  const imgixUrl = img?.metadata?.image?.imgix_url;
+  if (imgixUrl) return optimizeImgix(imgixUrl);
+  return img?.metadata?.image?.url || "";
 }
 
 /**

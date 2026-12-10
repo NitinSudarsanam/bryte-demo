@@ -6,6 +6,7 @@ import {
   isCosmicNotFound,
   fetchCosmicObject,
 } from "@/app/lib/cosmic";
+import type { CosmicImage } from "@/app/lib/cosmic-images";
 import { fetchSiteSettings } from "@/app/lib/site-settings";
 import HomePageClient from "./HomePageClient";
 
@@ -84,6 +85,16 @@ export default async function HomePage() {
     depth: 2,
   });
 
+  const whatsBryteSection = await fetchCosmicObjectOrNull<{
+    slug?: string;
+    metadata?: { header?: string; body_text?: string; images?: CosmicImage[] };
+  }>({
+    type: "sections",
+    slug: "about-us-why-bryte",
+    props: "slug,metadata",
+    depth: 1,
+  });
+
   const howItWorksSection = await fetchCosmicObjectOrNull<{
     metadata?: { header?: string; body_text?: string };
   }>({
@@ -98,6 +109,7 @@ export default async function HomePage() {
   return (
     <HomePageClient
       cosmic={cosmic}
+      whatsBryte={whatsBryteSection?.metadata?.header ? whatsBryteSection : null}
       howItWorks={
         howItWorksSection?.metadata?.header
           ? {

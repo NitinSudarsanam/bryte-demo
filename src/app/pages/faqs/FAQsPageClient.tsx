@@ -12,9 +12,10 @@ import type { SiteSettings } from "@/app/lib/site-settings";
 interface CosmicSection {
   id: string;
   slug: string;
+  title?: string;
   metadata: {
-    header: string;
-    body_text: string;
+    header?: string | null;
+    body_text?: string;
   };
 }
 
@@ -38,10 +39,14 @@ export default function FAQsPageClient({
   const sections = cosmic?.metadata?.sections || [];
 
   const faqItems = sections
-    .filter((section) => section.metadata?.header)
-    .map((section, index) => ({
+    .map((section) => ({
+      section,
+      question: (section.metadata?.header || section.title || "").trim(),
+    }))
+    .filter(({ section, question }) => question && section.metadata?.body_text)
+    .map(({ section, question }, index) => ({
       id: section.id || `item-${index + 1}`,
-      title: section.metadata.header,
+      title: question,
       content: (
         <div
           dangerouslySetInnerHTML={{

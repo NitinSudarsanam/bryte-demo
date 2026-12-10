@@ -7,7 +7,11 @@ import Masthead from "@/app/components/masthead/masthead";
 import EmptyState from "@/app/components/empty-state";
 import PageCta from "@/app/components/page-cta";
 import { parsePageTitle } from "@/app/lib/cosmic-masthead";
-import { getSectionImage, type CosmicImage } from "@/app/lib/cosmic-images";
+import {
+  getSectionImage,
+  optimizeImgix,
+  type CosmicImage,
+} from "@/app/lib/cosmic-images";
 import type { SiteSettings } from "@/app/lib/site-settings";
 import "./about.css";
 
@@ -60,14 +64,9 @@ interface IntroSection {
   };
 }
 
-const INTRO_THEMES = [
-  { background: "var(--butter)", text: "var(--darkgreen)", imagePosition: "right" },
-  { background: "var(--darkgreen)", text: "var(--cream)", imagePosition: "left" },
-] as const;
-
 interface AboutPageProps {
   cosmic: CosmicData | null;
-  introSections: IntroSection[];
+  whyBryteSection: IntroSection | null;
   teamSection: TeamSection | null;
   siteSettings: SiteSettings;
 }
@@ -99,7 +98,7 @@ function parsePersonDetails(fullDescription: string) {
 export default function AboutPage({
   cosmic,
   teamSection,
-  introSections,
+  whyBryteSection,
   siteSettings,
 }: AboutPageProps) {
   const sections = cosmic?.metadata?.sections || [];
@@ -134,9 +133,9 @@ export default function AboutPage({
                 const details = parsePersonDetails(
                   person.metadata?.full_description || ""
                 );
-                const photoUrl =
-                  person.metadata?.photo?.imgix_url ||
-                  person.metadata?.photo?.url;
+                const photoUrl = person.metadata?.photo?.imgix_url
+                  ? optimizeImgix(person.metadata.photo.imgix_url, 600)
+                  : person.metadata?.photo?.url;
 
                 return (
                   <div
@@ -196,42 +195,34 @@ export default function AboutPage({
     cosmic?.metadata as Record<string, unknown> | undefined,
     "About Us"
   );
-  const intros = introSections.filter((section) => section.metadata?.header);
-
-  const renderIntro = (section: IntroSection, index: number) => {
-    const theme = INTRO_THEMES[index % INTRO_THEMES.length];
-    return (
-      <Section
-        key={section.slug || index}
-        title={section.metadata?.header || ""}
-        content={
-          <div
-            dangerouslySetInnerHTML={{
-              __html: sanitizeHtml(section.metadata?.body_text || ""),
-            }}
-          />
-        }
-        image={getSectionImage(section)}
-        imagePosition={theme.imagePosition}
-        sectionBackgroundColor={theme.background}
-        sectionTextColor={theme.text}
-      />
-    );
-  };
+  const whyBryte = whyBryteSection?.metadata?.header ? whyBryteSection : null;
 
   return (
     <>
       <Masthead title={pageTitle} />
 
-      {intros.slice(0, 1).map((section) => renderIntro(section, 0))}
-
       {aboutItems.length > 0 ? (
         <AccordionComponent items={aboutItems} />
       ) : (
-        intros.length === 0 && <EmptyState title="About content updating" />
+        !whyBryte && <EmptyState title="About content updating" />
       )}
 
-      {intros.slice(1).map((section, index) => renderIntro(section, index + 1))}
+      {whyBryte && (
+        <Section
+          title={whyBryte.metadata?.header || ""}
+          content={
+            <div
+              dangerouslySetInnerHTML={{
+                __html: sanitizeHtml(whyBryte.metadata?.body_text || ""),
+              }}
+            />
+          }
+          image={getSectionImage(whyBryte)}
+          imagePosition="left"
+          sectionBackgroundColor="var(--darkgreen)"
+          sectionTextColor="var(--cream)"
+        />
+      )}
 
       <PageCta settings={siteSettings} />
     </>

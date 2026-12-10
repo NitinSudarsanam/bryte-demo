@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/pages/calendar", destination: "/pages/events", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
@@ -50,7 +55,7 @@ const nextConfig: NextConfig = {
               ]
                 .filter(Boolean)
                 .join(" "),
-              "frame-src 'self' https://calendar.google.com",
+              "frame-src 'self'",
               "frame-ancestors 'none'",
             ].join("; "),
           },

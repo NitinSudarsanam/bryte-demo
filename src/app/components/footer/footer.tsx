@@ -8,7 +8,7 @@ export type FooterProps = {
   settings: SiteSettings;
 };
 
-const EXPLORE_HREFS = ["/pages/about", "/pages/events", "/pages/calendar", "/pages/faqs"];
+const EXPLORE_HREFS = ["/pages/about", "/pages/events", "/pages/faqs"];
 const INVOLVED_HREFS = ["/pages/contact", "/pages/resources", "/pages/partners"];
 
 function pickNav(hrefs: string[]) {

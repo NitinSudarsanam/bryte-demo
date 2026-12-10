@@ -9,7 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/pages/about",
     "/pages/faqs",
     "/pages/resources",
-    "/pages/calendar",
     "/pages/partners",
     "/pages/events",
     "/pages/contact",

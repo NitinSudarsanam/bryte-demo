@@ -5,7 +5,6 @@ import "./page-cta.css";
 export type PageCtaProps = {
   settings: SiteSettings;
   showJoin?: boolean;
-  showCalendar?: boolean;
   showDonate?: boolean;
   heading?: string;
 };
@@ -13,18 +12,15 @@ export type PageCtaProps = {
 export default function PageCta({
   settings,
   showJoin = true,
-  showCalendar = true,
   showDonate = true,
   heading = "Get involved",
 }: PageCtaProps) {
   const joinLabel = settings.ctaJoinLabel || "Join Us";
-  const calendarLabel = settings.ctaCalendarLabel || "View Calendar";
   const donateLabel = settings.ctaDonateLabel || "Donate";
   const donateUrl = settings.donateUrl;
 
   const items: Array<{ href: string; label: string; external?: boolean }> = [];
   if (showJoin) items.push({ href: "/pages/contact", label: joinLabel });
-  if (showCalendar) items.push({ href: "/pages/calendar", label: calendarLabel });
   if (showDonate && donateUrl) {
     items.push({ href: donateUrl, label: donateLabel, external: true });
   }

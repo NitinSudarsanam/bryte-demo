@@ -1,13 +1,16 @@
 "use client";
 
+import sanitizeHtml from "sanitize-html";
 import Hero from "@/app/components/hero/Hero";
 import HowItWorks from "@/app/components/how-it-works/HowItWorks";
+import Section from "@/app/components/section/section";
 import Slideshow from "@/app/components/slideshow";
 import HomeStats from "@/app/components/home-stats";
 import type { HomeStatItem } from "@/app/components/home-stats";
 import PageCta from "@/app/components/page-cta";
 import EmptyState from "@/app/components/empty-state";
 import {
+  getSectionImage,
   resolveSlideshowImages,
   type CosmicImage,
 } from "@/app/lib/cosmic-images";
@@ -48,8 +51,13 @@ interface HomeSlideshowSection {
   };
 }
 
+interface WhatsBryteSection {
+  metadata?: { header?: string; body_text?: string; images?: CosmicImage[] };
+}
+
 interface HomePageClientProps {
   cosmic: CosmicData | null;
+  whatsBryte: WhatsBryteSection | null;
   howItWorks: { title: string; bodyHtml: string } | null;
   homeStatsSection?: HomeStatsSection | null;
   homeSlideshowSection?: HomeSlideshowSection | null;
@@ -153,6 +161,7 @@ function parseHomeStats(section: HomeStatsSection | null | undefined): HomeStatI
 
 export default function HomePageClient({
   cosmic,
+  whatsBryte,
   howItWorks,
   homeStatsSection,
   homeSlideshowSection,
@@ -197,6 +206,22 @@ export default function HomePageClient({
       )}
 
       {homeStats.length > 0 && <HomeStats stats={homeStats} />}
+      {whatsBryte && (
+        <Section
+          title={whatsBryte.metadata?.header || ""}
+          content={
+            <div
+              dangerouslySetInnerHTML={{
+                __html: sanitizeHtml(whatsBryte.metadata?.body_text || ""),
+              }}
+            />
+          }
+          image={getSectionImage(whatsBryte)}
+          imagePosition="right"
+          sectionBackgroundColor="var(--butter)"
+          sectionTextColor="var(--darkgreen)"
+        />
+      )}
       {howItWorks && (
         <HowItWorks title={howItWorks.title} bodyHtml={howItWorks.bodyHtml} />
       )}

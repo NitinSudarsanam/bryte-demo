@@ -153,12 +153,6 @@ async function ensureSiteSettingsType() {
         required: false,
       },
       {
-        title: "CTA Calendar label",
-        key: "cta_calendar_label",
-        type: "text",
-        required: false,
-      },
-      {
         title: "CTA Donate label",
         key: "cta_donate_label",
         type: "text",
@@ -297,13 +291,12 @@ async function main() {
       org_name: "BRYTE",
       footer_blurb:
         "Brown Refugee Youth Tutoring & Enrichment. Tutoring and mentoring with refugee youth in Providence.",
-      contact_email: "bryte@brown.edu",
+      contact_email: "brown.refugee.tutoring@gmail.com",
       donate_url: "https://go.brown.edu/BRYTE_Gifts",
       donate_title: "Support BRYTE",
       donate_subtitle: "Help us continue our mission by making a gift.",
       donate_button_label: "Donate to BRYTE",
       cta_join_label: "Join Us",
-      cta_calendar_label: "View Calendar",
       cta_donate_label: "Donate",
     },
   });

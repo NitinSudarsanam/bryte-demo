@@ -60,7 +60,7 @@ src/app/
 │   ├── footer/        # Site footer
 │   ├── header/        # Desktop navigation
 │   ├── masthead/      # Page hero section
-│   ├── page-cta/      # End-of-page Join/Calendar/Donate band
+│   ├── page-cta/      # End-of-page Join/Donate band
 │   ├── section/       # Content section component
 │   └── slideshow/     # Image slideshow
 ├── pages/             # Route pages
@@ -74,7 +74,9 @@ src/app/
 
 ## Site Navigation
 
-Desktop and mobile share one nav list (`NAV_ITEMS`): Home, About Us, FAQ, Resources, Calendar, Our Partners, Events, Join Us!
+Desktop and mobile share one nav list (`NAV_ITEMS`): Home, About Us, FAQ, Resources, Our Partners, Events, Join Us!
+
+There is intentionally no public calendar (privacy for young students). `/pages/calendar` redirects to Events.
 
 ## Editing content in Cosmic
 
@@ -84,17 +86,17 @@ Updates usually appear within about a minute (`revalidate = 60`).
 
 ### Site settings (footer, donate, CTAs)
 
-Create a **pages** object with slug **`site-settings`**. Suggested metadata:
+Edit the **Site Settings** object (type `site-settings`). Fields:
 
 | Field | Purpose |
 |-------|---------|
 | `org_name` | Footer org name |
 | `footer_blurb` | Short footer text |
-| `contact_email` | Footer + FAQ mailto + Contact fallback |
+| `contact_email` | Footer + FAQ mailto, and where contact form submissions are delivered |
 | `donate_url` | Donate button URL |
 | `donate_title` / `donate_subtitle` / `donate_button_label` | Donate card copy (Contact page; overridable on `contact`) |
 | `social_links` | Repeatable `{ label, url }` |
-| `cta_join_label` / `cta_calendar_label` / `cta_donate_label` | End-of-page CTA band labels |
+| `cta_join_label` / `cta_donate_label` | End-of-page CTA band labels |
 
 ### Home page (`pages` / `home-page`)
 
@@ -106,20 +108,18 @@ Masthead metadata (optional overrides):
 - `top_pill_color` — `maroon` / `green` / `orange`
 - `seo_title`, `seo_description` — optional SEO overrides
 
-Body sections on the home page:
+Home page sections, top to bottom (each is a **sections** object, edited directly):
 
-- Prefer slug **`whats-bryte`** (also matches headers/slugs containing “what”)
-- Prefer slug **`home-why-bryte`**
-- Optional per section: `background_color`, `text_color`, `image_position` (`left`/`right`)
+- **`home-stats`** — body text like `130+ tutees helped each semester & 1500+ students tutored since 2006` (stats separated by `&`)
+- **`about-us-why-bryte`** (title "Home - Whats BRYTE?") — `header`, `body_text`, first image
+- **`home-how-bryte-helps`** — first paragraph is the lead; each list item is a card, with its **bold** text as the card title
+- **`home-slideshow`** — the bottom carousel; reorder/add/remove in its **images** field
 
-Also:
-
-- **`home-stats`** section — stats array or `170+ … & 3,497 …` body text
-- **`home-slideshow`** section — images; image **title** = caption
+Images: upload JPEG/PNG when possible. HEIC (iPhone) uploads are converted automatically via imgix `auto=format`.
 
 ### Per-page mastheads
 
-On each page object (`about-us`, `faqs` or legacy `faq-partners`, `community-partners`, `events`, `resources`, `calendar`, `contact`), you can set:
+On each page object (`about-us`, `faqs` or legacy `faq-partners`, `community-partners`, `events`, `resources`, `contact`), you can set:
 
 - `title_words` — space-separated or list (e.g. `Community Partners`)
 - `top_pill_color`
@@ -133,22 +133,19 @@ On each page object (`about-us`, `faqs` or legacy `faq-partners`, `community-par
 
 ### FAQ
 
-Prefer renaming the FAQ page slug to **`faqs`**. The site tries `faqs` first, then legacy `faq-partners`.
+The FAQ page is the **pages** object `faq-partners` ("FAQ"). To add a question:
+
+1. Create a **sections** object. Put the question in **header** (if left blank, the object title is used) and the answer in **body_text**.
+2. Open the FAQ page object and add the new section to its **sections** field (drag to reorder).
 
 ### Resources (`pages` / `resources`)
 
 - `intro_header`, `intro_body` — intro band above links
 - Parent accordion title comes from the Cosmic **`resources-for-parents`** section **title**
 
-### Calendar
-
-- Optional **pages** / `calendar` for masthead
-- **sections** / `calendar-section` — `header` + `body_text` render **above** the Google Calendar embed
-
 ### Partners slideshow
 
-1. Open **community-partners**.
-2. Add images to the page **images** field; set each image **title** as the caption.
+Edit the **sections** object `slideshow` ("Slideshow"): its **header** is the heading above the carousel and its **images** field holds the photos. (If the `community-partners` page's own **images** field is filled, those are used instead.)
 
 ### Events
 
@@ -156,9 +153,9 @@ Prefer renaming the FAQ page slug to **`faqs`**. The site tries `faqs` first, th
 2. Attach sections (Science & Career Day, Annual Ice Skating, Movie Night, BRYTE Graduation, New Tutor and Returning Tutor Training).
 3. Use `header` + `body_text` (+ optional images).
 
-### About “Why BRYTE”
+### About “Why BRYTE?”
 
-Create or attach section slug **`about-us-why-bryte`**. It renders as a full section below the accordion (not inside it).
+Section slug **`home-why-bryte`** renders as a full section below the About accordion.
 
 ## Design System
 
@@ -167,7 +164,7 @@ Create or attach section slug **`about-us-why-bryte`**. It renders as a full sec
 - `#fce794` - Yellow (accents)
 - `#22300d` - Dark Green (text/sections)
 - `#964238` - Maroon (pills/buttons)
-- `#6e7e4a` - Olive Green (borders)
+- `#d9813a` - Orange (accents)
 
 ### Typography
 - Primary Font: League Spartan

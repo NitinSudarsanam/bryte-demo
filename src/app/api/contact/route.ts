@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
+import { fetchSiteSettings } from "@/app/lib/site-settings"
 
 const MAX_NAME_LENGTH = 100
 const MAX_MESSAGE_LENGTH = 5000
@@ -110,9 +111,12 @@ export async function POST(req: Request) {
     const safeEmail = escapeHtml(emailStr)
     const safeMessage = escapeHtml(messageStr).replace(/\n/g, "<br>")
 
+    const recipient =
+      (await fetchSiteSettings().catch(() => null))?.contactEmail || emailUser
+
     await transporter.sendMail({
       from: emailUser,
-      to: emailUser,
+      to: recipient,
       replyTo: emailStr,
       subject: `New Contact Form Submission from ${safeName}`,
       html: `

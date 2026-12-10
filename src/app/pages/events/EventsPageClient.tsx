@@ -83,12 +83,12 @@ export default function EventsPageClient({
       ) : (
         <EmptyState
           title="Events content updating"
-          message="Event details are being refreshed. Check the calendar for upcoming dates."
-          ctaHref="/pages/calendar"
-          ctaLabel="View calendar"
+          message="Event details are being refreshed. Reach out to learn more about upcoming events."
+          ctaHref="/pages/contact"
+          ctaLabel="Contact us"
         />
       )}
-      <PageCta settings={siteSettings} showCalendar />
+      <PageCta settings={siteSettings} />
     </>
   );
 }

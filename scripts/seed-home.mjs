@@ -44,7 +44,7 @@ const SECTIONS = [
     metadata: {
       header: null,
       body_text:
-        "<p>170+ students helped &amp; 3,497 refugee youth in grades K-12</p>",
+        "<p>130+ tutees helped each semester &amp; 1500+ students tutored since 2006</p>",
       ...EMPTY_LISTS,
     },
   },

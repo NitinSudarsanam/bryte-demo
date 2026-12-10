@@ -15,7 +15,6 @@ export type SiteSettings = {
   contactEmail?: string;
   socialLinks: SocialLink[];
   ctaJoinLabel?: string;
-  ctaCalendarLabel?: string;
   ctaDonateLabel?: string;
 };
 
@@ -54,7 +53,6 @@ export function parseSiteSettings(
     contactEmail: asString(meta.contact_email ?? meta.email),
     socialLinks: parseSocialLinks(meta.social_links),
     ctaJoinLabel: asString(meta.cta_join_label),
-    ctaCalendarLabel: asString(meta.cta_calendar_label),
     ctaDonateLabel: asString(meta.cta_donate_label),
   };
 }
